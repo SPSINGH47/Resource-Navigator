@@ -1,7 +1,5 @@
 import { Link, Outlet } from 'react-router-dom';
 import Header from './Header.jsx';
-import JsonPanel from './JsonPanel.jsx';
-import { SHOW_JSON } from '../lib/env.js';
 
 export default function Layout() {
   return (
@@ -17,9 +15,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="border-t border-slate-200 bg-white">
-        <div
-          className={`mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 ${SHOW_JSON ? 'pb-20' : ''} text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between`}
-        >
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>Every listing is checked against the organization&apos;s official sources.</p>
           <p>
             In crisis or can&apos;t find what you need? Call{' '}
@@ -37,7 +33,6 @@ export default function Layout() {
           </p>
         </div>
       </footer>
-      {SHOW_JSON && <JsonPanel />}
     </div>
   );
 }

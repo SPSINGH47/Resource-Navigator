@@ -1,8 +1,6 @@
 import { Link, Outlet } from 'react-router-dom';
 import { Compass, LogOut, ShieldCheck } from 'lucide-react';
 import { useAdminSession } from './adminSessionContext.js';
-import JsonPanel from '../components/JsonPanel.jsx';
-import { SHOW_JSON } from '../lib/env.js';
 
 const ROLE_LABEL = { administrator: 'Administrator', moderator: 'Moderator' };
 
@@ -53,7 +51,6 @@ export default function AdminLayout() {
       <main id="admin-main" className="flex-1">
         <Outlet />
       </main>
-      {SHOW_JSON && <JsonPanel />}
     </div>
   );
 }

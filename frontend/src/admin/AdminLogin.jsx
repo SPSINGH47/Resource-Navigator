@@ -3,8 +3,6 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Compass, Eye, EyeOff, LogIn } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useApi } from '../lib/useApi.js';
-import JsonPanel from '../components/JsonPanel.jsx';
-import { SHOW_JSON } from '../lib/env.js';
 
 const inputClass =
   'mt-1.5 block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none';
@@ -125,7 +123,6 @@ export default function AdminLogin() {
           </Link>
         </p>
       </main>
-      {SHOW_JSON && <JsonPanel />}
     </div>
   );
 }

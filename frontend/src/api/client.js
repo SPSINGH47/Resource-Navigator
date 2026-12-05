@@ -12,28 +12,6 @@ export class ApiError extends Error {
   }
 }
 
-const listeners = new Set();
-
-/**
- * Subscribes to every request/response pair, for the JSON developer panel.
- * @param {(exchange: object) => void} listener
- * @returns {() => void} Unsubscribe function.
- */
-export function onExchange(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-const SECRET_FIELDS = ['password'];
-
-/** Copy of a request body with secret fields masked, for the JSON panel. */
-function redact(body) {
-  if (!body) return null;
-  return Object.fromEntries(
-    Object.entries(body).map(([k, v]) => [k, SECRET_FIELDS.includes(k) ? '••••••' : v]),
-  );
-}
-
 const RETRY_DELAY_MS = 400;
 
 /**
@@ -52,8 +30,6 @@ async function request(method, path, body, { retry = false } = {}) {
 }
 
 async function send(method, path, body) {
-  const started = performance.now();
-  const exchange = { method, path, request: redact(body), at: new Date().toISOString() };
   let res;
   let data = null;
   try {
@@ -66,7 +42,6 @@ async function send(method, path, body) {
     });
     data = await res.json().catch(() => null);
   } catch {
-    listeners.forEach((l) => l({ ...exchange, status: 0, response: null, ms: performance.now() - started }));
     const error = new ApiError(
       'NETWORK_ERROR',
       'We could not reach the service. Please check your connection and try again.',
@@ -75,10 +50,6 @@ async function send(method, path, body) {
     error.retryable = true;
     throw error;
   }
-
-  listeners.forEach((l) =>
-    l({ ...exchange, status: res.status, response: data, ms: performance.now() - started }),
-  );
 
   if (!res.ok) {
     const error = new ApiError(

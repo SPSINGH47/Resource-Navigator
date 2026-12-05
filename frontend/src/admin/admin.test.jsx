@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppStateProvider } from '../context/AppState.jsx';
 import App from '../App.jsx';
-import { onExchange } from '../api/client.js';
 import { mockFetch } from '../test/fixtures.js';
 
 const USER = { user_id: 1, username: 'devadmin', role: 'administrator' };
@@ -81,19 +80,6 @@ describe('admin', () => {
     await signIn(user, 'wrong password');
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid username or password.');
     expect(screen.getByLabelText('Password')).toHaveValue('');
-  });
-
-  it('never exposes the password to the JSON panel', async () => {
-    const seen = [];
-    const stop = onExchange((e) => seen.push(e));
-    const user = userEvent.setup();
-    renderAt('/admin/login');
-    await signIn(user, 'right password');
-    await screen.findByRole('heading', { name: 'Welcome, devadmin' });
-    stop();
-    const login = seen.find((e) => e.path === '/api/admin/login');
-    expect(login.request).toEqual({ username: 'devadmin', password: '••••••' });
-    expect(JSON.stringify(seen)).not.toContain('right password');
   });
 
   it('signs out and returns to the sign-in page', async () => {
