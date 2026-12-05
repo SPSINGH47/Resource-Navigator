@@ -1498,5 +1498,485 @@
       "reviewed_at": "2026-11-24",
       "next_review_due": "2026-12-24"
     }
+  },
+  {
+    "resource": {
+      "service_type": "Housing",
+      "service_name": "Progressive Housing Society - Richmond Day Drop-In Centre",
+      "description": "Low-barrier daytime hub run in partnership with the City of Richmond for people at risk of or experiencing homelessness: light breakfast and lunch, showers, laundry, computers, help with ID and forms, housing search support and referrals.",
+      "physical_address": "Brighouse Pavilion, 7840 Granville Avenue",
+      "city": "Richmond",
+      "contact_phone": "604-644-1418",
+      "official_url": "https://www.richmond.ca/culture/social/homelessness/resources.htm",
+      "operating_hours": "Mon-Fri 9am-4pm (hours can change; call to confirm)",
+      "eligibility_criteria": "Adults at risk of or experiencing homelessness; drop-in, no cost",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "City of Richmond homelessness resources page (richmond.ca), City of Richmond Homelessness Resource Guide (July 2025), and Pathways BC listing (Richmond Day Drop-In), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Food",
+      "service_name": "St. Alban's Anglican Church - Community Meals",
+      "description": "Free community meals, take-away on Tuesdays and sit-down on Fridays, open to everyone.",
+      "physical_address": "7260 St. Albans Road",
+      "city": "Richmond",
+      "contact_phone": "604-278-2770",
+      "official_url": "https://westwind.sd38.bc.ca/files/westwind/2026/07/No-or-Low-Cost-Community-Meals-and-Food-Programs-Richmond-BC.pdf",
+      "operating_hours": "Take-away Tue 5:30pm-6pm; sit-down Fri 11:30am-12pm (no Friday meal in August)",
+      "eligibility_criteria": "All are welcome; no cost",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "City of Richmond 'No or Low Cost Community Meals and Food Programs' (updated Nov 2025, maintained with Richmond Food Bank; Richmond School District copy) and City of Richmond Homelessness Resource Guide (July 2025), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Health",
+      "service_name": "Anne Vogel Clinic (Vancouver Coastal Health)",
+      "description": "Assessment, primary care, opioid agonist treatment (methadone/suboxone), counselling, harm reduction supplies and take-home naloxone for people using opioids.",
+      "physical_address": "210-7671 Alderbridge Way (Richmond Community Health Access Centre)",
+      "city": "Richmond",
+      "contact_phone": "604-675-3975",
+      "official_url": "https://www.vch.ca/en/location-service/anne-vogel-clinic",
+      "operating_hours": "Mon, Thu, Fri 9am-5pm; Tue-Wed 9am-6pm; walk-in intake 1pm-5pm",
+      "eligibility_criteria": "People living with opioid use disorder in Richmond and surrounding areas; self-referral, professional referral or walk-in",
+      "language_support": "English; interpreters available"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Vancouver Coastal Health location page (vch.ca), HealthLink BC directory, and 211 BC listing (bc.211.ca, Anne Vogel Clinic), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Health",
+      "service_name": "Foundry Richmond (Vancouver Coastal Health)",
+      "description": "Free, confidential youth health centre offering drop-in counselling, youth peer support, medical and sexual health care, and family support.",
+      "physical_address": "101-5811 Cooney Road",
+      "city": "Richmond",
+      "contact_phone": "604-674-0550",
+      "official_url": "https://foundrybc.ca/richmond",
+      "operating_hours": "Centre Mon-Thu 8:30am-6pm, Fri 8:30am-5pm; drop-in counselling Mon & Fri 1pm-4pm, Tue-Thu 1pm-5pm; drop-in medical Mon 1pm-4pm",
+      "eligibility_criteria": "Youth aged 12-24 and their families; free; no referral needed for drop-in",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Foundry BC Richmond centre page (foundrybc.ca) and Vancouver Coastal Health location page (vch.ca), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Senior Support",
+      "service_name": "The Kehila Society of Richmond - Seniors Programs and Kosher Meals on Wheels",
+      "description": "Weekly Monday seniors program with kosher hot lunch, exercise, wellness and ESL classes, plus kosher Meals on Wheels delivery for seniors in need.",
+      "physical_address": "130-10691 Shellbridge Way",
+      "city": "Richmond",
+      "contact_phone": "604-241-9270",
+      "official_url": "https://kehilasociety.org",
+      "operating_hours": "Monday seniors program; Meals on Wheels delivered Tuesdays and Thursdays; call office for times",
+      "eligibility_criteria": "Seniors in need; Meals on Wheels by donation and open to Richmond residents in need; seniors lunch program open to all",
+      "language_support": "English (ESL classes offered)"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Kehila Society official site (kehilasociety.org/outreach), City of Richmond community meals list (Nov 2025), 211 BC listing (Kehila Richmond Jewish Seniors), and Jewish Federation directory (jewishvancouver.com), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Housing",
+      "service_name": "Kekinow Native Housing Society",
+      "description": "Surrey's urban Indigenous housing provider, offering subsidized, affordable long-term rental homes in culturally supportive communities.",
+      "physical_address": "Unit 11-15243 91 Avenue",
+      "city": "Surrey",
+      "contact_phone": "604-591-5299",
+      "official_url": "https://kekinow.ca",
+      "operating_hours": "Office Mon-Thu 9am-5pm, Fri 9am-4:30pm",
+      "eligibility_criteria": "Low-income individuals and families of Indigenous ancestry (Status, non-Status, Metis and Inuit)",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Surrey Libraries housing resources pages (surreylibraries.ca), Kekinow official site profile (kekinow.ca), and BC Non-Profit Housing Association feature (bcnpha.ca), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Food",
+      "service_name": "NightShift Street Ministries",
+      "description": "Free nightly meal in Whalley, plus clothing, outreach, a Welcome Centre drop-in, health screening clinics, and help finding shelter, ID and treatment.",
+      "physical_address": "10635 King George Boulevard",
+      "city": "Surrey",
+      "contact_phone": "604-953-1114",
+      "official_url": "https://nightshiftministries.org",
+      "operating_hours": "Free meal daily 7pm-8pm; Welcome Centre drop-in Mon-Fri 2pm-4pm; office Mon-Fri 9am-5pm",
+      "eligibility_criteria": "People facing homelessness, poverty, addiction or mental illness; free; no registration listed",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC agency listing (bc.211.ca, NightShift Street Ministries) and Surrey Libraries free meals page (surreylibraries.ca), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Legal Aid",
+      "service_name": "South Asian Legal Clinic of BC (SALCBC)",
+      "description": "Free, culturally sensitive legal advice and information for low-income South Asian families on family law, child protection, immigration, domestic violence, employment, elder abuse, and wills and estates.",
+      "physical_address": "Surrey office (street address not published); services by phone and video",
+      "city": "Surrey",
+      "contact_phone": "236-477-5518",
+      "official_url": "https://info.legalaid.bc.ca/links/south-asian-legal-clinic-bc",
+      "operating_hours": "By appointment (phone or virtual)",
+      "eligibility_criteria": "Low-income South Asian individuals and families in BC; free 30-minute advice session, with further help for those who qualify",
+      "language_support": "English, Hindi, Punjabi, Urdu"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Legal Aid BC community resources (info.legalaid.bc.ca), Clicklaw HelpMap (clicklaw.bc.ca), and Surrey Libraries legal resources page (surreylibraries.ca), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Health",
+      "service_name": "Surrey Women's Centre Society",
+      "description": "Free crisis response, individual and group counselling, victim services and court accompaniment for women and girls affected by violence; runs the 24-hour Surrey Mobile Assault Response Team.",
+      "physical_address": "10075 Whalley Boulevard",
+      "city": "Surrey",
+      "contact_phone": "604-589-1868 (24-hour crisis line 604-583-1295)",
+      "official_url": "https://surreywomenscentre.ca",
+      "operating_hours": "Office Mon-Fri 9:30am-5pm; drop-in centre Mon-Fri 10am-4pm; crisis line 24/7",
+      "eligibility_criteria": "Women and girls who have experienced domestic violence, sexual assault or abuse; crisis response team serves any gender; free",
+      "language_support": "English"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC agency listing (bc.211.ca, Surrey Women's Centre Society), Fraser Northwest Pathways listing, and Government of BC Victim Services Directory (gov.bc.ca), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Senior Support",
+      "service_name": "Newton Seniors Centre (City of Surrey)",
+      "description": "City-run seniors centre with a dedicated lounge, drop-in activities, fitness and wellness classes, social events and bus trips for adults 55+.",
+      "physical_address": "13775 70 Avenue",
+      "city": "Surrey",
+      "contact_phone": "604-501-5010",
+      "official_url": "https://www.surrey.ca/parks-recreation/recreation-facilities/newton-seniors-centre",
+      "operating_hours": "Mon-Fri 8:30am-3:30pm",
+      "eligibility_criteria": "Adults 55+; Seniors Services membership for drop-in activities; some programs have fees",
+      "language_support": "English"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "City of Surrey official facility page and Newton recreation newsletters (surrey.ca, Nov 2026), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Housing",
+      "service_name": "First United Shelter (First United Church Community Ministry Society)",
+      "description": "Year-round, low-barrier 24-hour emergency shelter (25 beds for men, 26 for women) with daily meals, showers, toiletries, lockers and health referrals.",
+      "physical_address": "467 Alexander Street",
+      "city": "Vancouver",
+      "contact_phone": "604-839-6880",
+      "official_url": "https://firstunited.ca/how-we-help/safe-shelter",
+      "operating_hours": "Open 24/7, year-round",
+      "eligibility_criteria": "Adults 21+ of any gender, including people with substance use and/or mental health issues; no fees; pets case by case",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC listing (bc.211.ca, First United Shelter Program) and BC Government shelter list (news.gov.bc.ca, 2026), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Food",
+      "service_name": "Carnegie Community Centre Cafeteria (City of Vancouver)",
+      "description": "Very low-cost, nutritious hot meals with a different menu each day, plus drop-in space, library, learning centre and seniors lounge.",
+      "physical_address": "401 Main Street",
+      "city": "Vancouver",
+      "contact_phone": "604-665-2220",
+      "official_url": "https://vancouver.ca/parks-recreation-culture/carnegie-centre-cafeteria.aspx",
+      "operating_hours": "Cafeteria 365 days: breakfast 9am-11am ($2.25), lunch 12pm-4pm ($2.75), dinner 5pm-8pm ($3.50); centre daily 9am-11pm",
+      "eligibility_criteria": "Low-income adults in the Downtown Eastside; programs free with $1 annual membership",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "City of Vancouver official Carnegie Centre pages (vancouver.ca) and 211 BC listing (bc.211.ca, Carnegie Community Centre), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Legal Aid",
+      "service_name": "Immigration and Refugee Legal Clinic (IRLC)",
+      "description": "Free legal advice and representation for low-income refugee claimants, immigrants and people without legal status whose cases are not covered by traditional legal aid.",
+      "physical_address": "103-2610 Victoria Drive",
+      "city": "Vancouver",
+      "contact_phone": "778-372-6583",
+      "official_url": "https://www.irlc.ca",
+      "operating_hours": "By appointment; contact clinic",
+      "eligibility_criteria": "Low-income refugee claimants, immigrants and people without legal status in BC; free",
+      "language_support": "Interpretation available"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Clicklaw HelpMap (clicklaw.bc.ca), Legal Aid BC community resources (info.legalaid.bc.ca), and UNHCR Canada help page (help.unhcr.org), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Senior Support",
+      "service_name": "South Vancouver Neighbourhood House - Seniors Hub",
+      "description": "Dedicated seniors floor offering social, recreational and wellness programs, a seniors council, community connector support and Better at Home partnerships.",
+      "physical_address": "6470 Victoria Drive",
+      "city": "Vancouver",
+      "contact_phone": "604-324-6212",
+      "official_url": "https://www.southvan.org",
+      "operating_hours": "Mon-Fri 9am-3pm",
+      "eligibility_criteria": "Seniors in South Vancouver; $4 annual membership; some programs free",
+      "language_support": "English, Cantonese, Punjabi"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC listing (bc.211.ca, Seniors Hub - South Vancouver Neighbourhood House) and Pathways BC listing (Older Adults and Seniors Programs), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Housing",
+      "service_name": "Monarch Place Transition House (WINGS)",
+      "description": "Safe, secure temporary shelter for women and children fleeing violence, with a 24-hour crisis line, meals, clothing, toiletries and safety planning.",
+      "physical_address": "Confidential location (mailing: PO Box 501, 104-1015 Columbia Street)",
+      "city": "New Westminster",
+      "contact_phone": "604-521-1888",
+      "official_url": "https://www.monarchplace.org",
+      "operating_hours": "24-hour crisis line",
+      "eligibility_criteria": "Women with or without children escaping violence or at risk of abuse; stays up to 30 days; no ID required; no pets",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC listing (bc.211.ca, Monarch Place Transition House) and City of Burnaby community resources page (burnaby.ca), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Housing",
+      "service_name": "Aunt Leah's Place",
+      "description": "Supported housing, rent subsidies, life skills and employment support for youth in or from foster care and for young mothers at risk of losing custody of their children.",
+      "physical_address": "816 20th Street",
+      "city": "New Westminster",
+      "contact_phone": "604-525-1204",
+      "official_url": "https://www.auntleahs.org",
+      "operating_hours": "Call office for program hours",
+      "eligibility_criteria": "Youth in or leaving foster care and young mothers needing housing support",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC agency listing (bc.211.ca, Aunt Leah's), Burnaby Public Library youth resources (bpl.bc.ca, Apr 2025), and Pathways BC listing (Thresholds Program), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Food",
+      "service_name": "St. Barnabas Anglican Church - Grab & Go",
+      "description": "Parish food outreach offering free grab-and-go grocery hampers and a free weekly lunch.",
+      "physical_address": "1010 Fifth Avenue",
+      "city": "New Westminster",
+      "contact_phone": "604-526-6646",
+      "official_url": "https://www.vancouver.anglican.ca/programs/st-barnabas",
+      "operating_hours": "Thu lunch 11am-12pm; Fri grab-and-go hampers 10am-11:30am (schedule from community resource guide; call to confirm)",
+      "eligibility_criteria": "People in need; grocery hampers for New Westminster residents",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "City of Burnaby community resources page (burnaby.ca, current listing) and Burnaby/New Westminster Community Resource Guide (schedule), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Legal Aid",
+      "service_name": "Courthouse Library - New Westminster (Courthouse Libraries BC)",
+      "description": "Public legal information library in the New Westminster courthouse providing print and online legal resources, guides and help finding legal information.",
+      "physical_address": "651 Carnarvon Street",
+      "city": "New Westminster",
+      "contact_phone": "604-660-8577 (toll-free 1-800-665-2570)",
+      "official_url": "https://www.courthouselibrary.ca/node/1452",
+      "operating_hours": "Contact branch for current public hours",
+      "eligibility_criteria": "Open to the public; free",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Courthouse Libraries BC New Westminster branch page (courthouselibrary.ca) and 211 BC listing (bc.211.ca, Courthouse Library - New Westminster), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Health",
+      "service_name": "New Westminster Youth Clinic (Fraser Health)",
+      "description": "Free, confidential drop-in sexual health and wellness care for youth, including birth control, pregnancy testing, STI and HIV testing and treatment.",
+      "physical_address": "38 Begbie Street",
+      "city": "New Westminster",
+      "contact_phone": "604-329-1875",
+      "official_url": "https://www.fraserhealth.ca/Service-Directory/Locations/New-Westminster/new-westminster-youth-clinic",
+      "operating_hours": "Mon, Tue, Thu 1pm-6pm (temporary hours; call to confirm)",
+      "eligibility_criteria": "Youth up to age 24; free; drop-ins welcome",
+      "language_support": "English"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Fraser Health Service Directory (fraserhealth.ca), 211 BC listing (bc.211.ca, Youth Clinic - New Westminster), and BCCDC SmartSexResource clinic finder, Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Housing",
+      "service_name": "BC Housing - Housing Registry and Applicant Services",
+      "description": "Provincial office for applying to subsidized housing through the Housing Registry, with in-person help for Metro Vancouver applicants and information on rent assistance programs.",
+      "physical_address": "101-4555 Kingsway",
+      "city": "Burnaby",
+      "contact_phone": "604-433-2218 (toll-free 1-800-257-7756)",
+      "official_url": "https://www.bchousing.org",
+      "operating_hours": "In person Mon-Fri 9am-4pm; phone Mon-Fri 8:30am-4:30pm (excluding holidays)",
+      "eligibility_criteria": "Low- and moderate-income households who meet BC Housing eligibility criteria",
+      "language_support": "English (interpretation by arrangement)"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "211 BC listings (bc.211.ca, BC Housing Applicant Services Storefront Office and BC Housing Registry) and Housing Registry application form, Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Food",
+      "service_name": "St. Stephen the Martyr Anglican Church - Community Meal and Fridge",
+      "description": "Free monthly hot community meal (vegan option available), a 24/7 community fridge, and weekly essential grocery items.",
+      "physical_address": "9887 Cameron Street",
+      "city": "Burnaby",
+      "contact_phone": "604-421-0472",
+      "official_url": "https://bpl.bc.ca/people-help/community-resources-guide/food-meals",
+      "operating_hours": "Hot meal 3rd Wednesday of each month from 5:30pm; community fridge 24/7",
+      "eligibility_criteria": "Open to anyone; free",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Burnaby Public Library food and meals resource guide (bpl.bc.ca, updated Jan-Nov 2026), Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Health",
+      "service_name": "Edmonds Urgent and Primary Care Centre (Fraser Health)",
+      "description": "Team-based urgent care for non-life-threatening illnesses and injuries that need attention within 12-24 hours, for people who cannot see their usual provider.",
+      "physical_address": "201-7315 Edmonds Street",
+      "city": "Burnaby",
+      "contact_phone": "604-519-3787",
+      "official_url": "https://www.fraserhealth.ca/Service-Directory/Locations/Burnaby/edmonds-urgent-and-primary-care-centre",
+      "operating_hours": "Mon-Fri 5pm-9pm; Sat 2pm-8pm; Sun and statutory holidays 12pm-6pm",
+      "eligibility_criteria": "Burnaby and New Westminster residents with urgent, non-emergency health concerns; no cost",
+      "language_support": "English"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Fraser Health Service Directory (fraserhealth.ca, updated Nov 5, 2026), HealthLink BC, and Pathways BC listing, Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Health",
+      "service_name": "BCG Counselling Group (Burnaby Counselling Group)",
+      "description": "Non-profit counselling centre offering low-cost individual, couples, child, teen and family counselling, including sessions with student and intern therapists.",
+      "physical_address": "230-3701 Hastings Street",
+      "city": "Burnaby",
+      "contact_phone": "604-430-1303",
+      "official_url": "https://www.counsellinggroup.org",
+      "operating_hours": "Book through main office; in-person and virtual sessions",
+      "eligibility_criteria": "Individuals, couples and families of all backgrounds; low-cost fees, with subsidies for people with low income; self-referral",
+      "language_support": "Not specified in source listings; contact agency"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Pathways BC listings (Burnaby Counselling Group and Low Cost Counselling), Burnaby/New Westminster Community Resource Guide 2025, Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
+  },
+  {
+    "resource": {
+      "service_type": "Senior Support",
+      "service_name": "Robert Nimi Nikkei Home (Nikkei Seniors Health Care and Housing Society)",
+      "description": "Fraser Health-funded assisted living residence offering housing, hospitality and personal care services for seniors in a Japanese Canadian cultural environment.",
+      "physical_address": "6680 Southoaks Crescent",
+      "city": "Burnaby",
+      "contact_phone": "604-777-5000",
+      "official_url": "https://seniors.nikkeiplace.org",
+      "operating_hours": "Residential service, staffed daily; call office",
+      "eligibility_criteria": "Seniors 55+ who need personal care and can direct their own care; apply directly or through Fraser Health home and community care",
+      "language_support": "English"
+    },
+    "review": {
+      "verification_status": "Verified",
+      "verification_evidence": "Fraser Health Service Directory (fraserhealth.ca, Nikkei Home), BC Assisted Living Registry (connect.health.gov.bc.ca), and 211 BC agency listing, Dec 2026",
+      "reviewed_at": "2026-12-04",
+      "next_review_due": "2027-01-04"
+    }
   }
 ]
