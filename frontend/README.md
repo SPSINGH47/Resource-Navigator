@@ -49,8 +49,13 @@ npm run build
 
 ## Deploying (Vercel)
 
-Set the project root to `frontend`, and put the
-backend's URL in `vercel.json` in place of `YOUR-BACKEND.up.railway.app`. Vercel then forwards
-`/api/*` to the backend, so the browser only ever talks to the Vercel domain: no CORS setup, and
-the admin session cookie works. Leave `VITE_API_URL` empty. `vercel.json` also sends every other
-route to `index.html`, so page refreshes on `/resources/8` work.
+Set the project root to `frontend` and add two environment variables in Vercel:
+
+- `BACKEND_URL`: the backend's address, e.g. `https://your-app.up.railway.app` (no trailing slash)
+- `PROXY_SECRET`: the same secret as the backend's `PROXY_SECRET`
+
+`vercel.json` forwards `/api/*` to `BACKEND_URL` and adds the secret as an `x-proxy-secret`
+header. The backend refuses `/api` requests without it, so nobody can call the backend directly
+and fake their IP address to get around rate limits. The browser only talks to the Vercel
+domain, so there is no CORS setup and the admin cookie works. Leave `VITE_API_URL` empty.
+Every other route is sent to `index.html`, so refreshing on `/resources/8` works.

@@ -17,25 +17,44 @@ export class AiError extends Error {
  * @returns {Promise<object>} Parsed JSON body of a 2xx response.
  */
 export async function postJson({ provider, url, headers, body, timeoutMs, fetchImpl = fetch }) {
-  let res;
+  // One timer for the whole call (headers and body), always cleared when the call ends,
+  // so nothing is left running after the reply has been handled.
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(new DOMException('AI call timed out', 'TimeoutError')),
+    timeoutMs,
+  );
   try {
-    res = await fetchImpl(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (err) {
-    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
-    throw new AiError(timedOut ? 'timeout' : 'http_error', provider, timedOut ? `${timeoutMs}ms` : err?.name);
+    let res;
+    try {
+      res = await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      throw toAiError(err, provider, timeoutMs, 'http_error');
+    }
+    if (!res.ok) {
+      // Discard the unread error body so the connection is released cleanly.
+      await res.body?.cancel().catch(() => {});
+      throw new AiError(res.status === 429 ? 'rate_limited' : 'http_error', provider, String(res.status));
+    }
+    try {
+      return await res.json();
+    } catch (err) {
+      throw toAiError(err, provider, timeoutMs, 'bad_response');
+    }
+  } finally {
+    clearTimeout(timer);
   }
-  if (res.status === 429) throw new AiError('rate_limited', provider, '429');
-  if (!res.ok) throw new AiError('http_error', provider, String(res.status));
-  try {
-    return await res.json();
-  } catch {
-    throw new AiError('bad_response', provider, 'invalid JSON body');
-  }
+}
+
+function toAiError(err, provider, timeoutMs, otherwise) {
+  const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+  if (timedOut) return new AiError('timeout', provider, `${timeoutMs}ms`);
+  return new AiError(otherwise, provider, otherwise === 'bad_response' ? 'invalid JSON body' : err?.name);
 }
 
 /** Parses the model's text as JSON, or throws AiError. */

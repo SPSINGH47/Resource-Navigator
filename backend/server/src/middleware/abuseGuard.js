@@ -61,7 +61,7 @@ export function createAbuseGuard({
 /** Rejects requests from a paused client with 429 and a Retry-After header. */
 export function rejectPaused(guard) {
   return (req, res, next) => {
-    const ms = guard.pausedFor(req.ip);
+    const ms = guard.pausedFor(req.clientIp);
     if (ms > 0) {
       res.set('Retry-After', String(Math.ceil(ms / 1000)));
       throw new HttpError(429, 'SEARCH_PAUSED', PAUSED_MESSAGE);

@@ -66,6 +66,17 @@ describe('Gemini provider', () => {
     await expect(gemini.generateJson(REQUEST)).rejects.toMatchObject({ code, provider: 'gemini' });
   });
 
+  it('discards an unread error body and clears its timer', async () => {
+    const cancel = vi.fn().mockResolvedValue();
+    const clear = vi.spyOn(globalThis, 'clearTimeout');
+    const fetchImpl = async () => ({ ok: false, status: 429, body: { cancel }, json: async () => ({}) });
+    const gemini = createGeminiProvider({ apiKey: 'k', model: 'm', timeoutMs: 1000, fetchImpl });
+    await expect(gemini.generateJson(REQUEST)).rejects.toMatchObject({ code: 'rate_limited' });
+    expect(cancel).toHaveBeenCalled();
+    expect(clear).toHaveBeenCalled();
+    clear.mockRestore();
+  });
+
   it('times out', async () => {
     const fetchImpl = (_url, { signal }) =>
       new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)));

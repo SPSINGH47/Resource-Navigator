@@ -13,18 +13,19 @@ Errors always use this shape:
 }
 ```
 
-| Code                   | Status | When                                                             |
-| ---------------------- | ------ | ---------------------------------------------------------------- |
-| `INVALID_QUERY`        | 400    | Query missing, empty, over 500 chars, or has control chars       |
-| `INVALID_CITY`         | 400    | City is not one of the cities in the database                    |
-| `INVALID_BODY`         | 400    | Body is not valid JSON or is over 10 KB                          |
-| `INVALID_RESOURCE_IDS` | 400    | `resource_ids` missing, empty, over 20, or not positive integers |
-| `SEARCH_PAUSED`        | 429    | Paused for 30 minutes after repeated unrelated searches          |
-| `INVALID_FILTER`       | 400    | `city` or `type` filter repeated or over 100 characters          |
-| `INVALID_ID`           | 400    | Resource id is not a positive integer                            |
-| `NOT_FOUND`            | 404    | Unknown route, or resource missing / not verified                |
-| `RATE_LIMITED`         | 429    | More than 30 searches per minute from one client                 |
-| `SERVICE_UNAVAILABLE`  | 503    | Database or other internal failure (no details exposed)          |
+| Code                      | Status | When                                                             |
+| ------------------------- | ------ | ---------------------------------------------------------------- |
+| `INVALID_QUERY`           | 400    | Query missing, empty, over 500 chars, or has control chars       |
+| `INVALID_CITY`            | 400    | City is not one of the cities in the database                    |
+| `INVALID_BODY`            | 400    | Body is not valid JSON or is over 10 KB                          |
+| `INVALID_RESOURCE_IDS`    | 400    | `resource_ids` missing, empty, over 20, or not positive integers |
+| `DIRECT_ACCESS_FORBIDDEN` | 403    | `/api` request without the proxy secret (production)             |
+| `SEARCH_PAUSED`           | 429    | Paused for 30 minutes after repeated unrelated searches          |
+| `INVALID_FILTER`          | 400    | `city` or `type` filter repeated or over 100 characters          |
+| `INVALID_ID`              | 400    | Resource id is not a positive integer                            |
+| `NOT_FOUND`               | 404    | Unknown route, or resource missing / not verified                |
+| `RATE_LIMITED`            | 429    | More than 30 searches per minute from one client                 |
+| `SERVICE_UNAVAILABLE`     | 503    | Database or other internal failure (no details exposed)          |
 
 ## POST /api/search
 
@@ -104,8 +105,23 @@ When every provider fails (rate limit, timeout, outage) or no API key is set, `i
 **Pausing.** Each `irrelevant` search counts against the client's IP address. The second within
 15 minutes adds a warning to the message; the third pauses search for that IP for 30 minutes:
 both search endpoints then return `429` with code `SEARCH_PAUSED` and a `Retry-After` header.
-Only the IP address and timestamps are kept, in memory. In production behind a proxy, set
-`TRUST_PROXY` so the real client IP is used.
+Only the IP address and timestamps are kept, in memory.
+
+## Access and client IP
+
+In production (`PROXY_SECRET` set), every `/api` request must carry the `x-proxy-secret` header,
+which Vercel adds when forwarding (see `frontend/vercel.json`). Requests without it, such as calls
+straight to the backend's own address, get `403` with code `DIRECT_ACCESS_FORBIDDEN`. `/health`
+stays open.
+
+The visitor's IP, used for the rate limits and the pause, comes from the header Vercel sets
+(`CLIENT_IP_HEADER`, default `x-vercel-forwarded-for`). `X-Forwarded-For` is never trusted.
+Locally (no secret), the IP is the connecting address.
+
+### GET /api/client-ip
+
+The IP this API sees for you: `{ "ip": "203.0.113.7" }`. Use it after deploying to check that
+each visitor is told apart, rather than everyone appearing as Vercel's address.
 
 ## POST /api/search/summary
 

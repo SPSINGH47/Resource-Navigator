@@ -19,7 +19,7 @@ export function searchRouter({ searchService, repository, abuseGuard, maxQueryLe
     async (req, res) => {
       const result = await searchService.search(req.search);
       if (result.status === 'irrelevant') {
-        const { paused, strikesLeft } = abuseGuard.strike(req.ip);
+        const { paused, strikesLeft } = abuseGuard.strike(req.clientIp);
         if (paused) result.message = PAUSED_MESSAGE;
         else if (strikesLeft === 1) result.message += LAST_WARNING;
       }

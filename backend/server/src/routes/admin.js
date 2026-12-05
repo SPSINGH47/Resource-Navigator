@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { clientKey } from '../middleware/proxyGate.js';
 import { HttpError } from '../middleware/errors.js';
 import { requireAdmin, SESSION_COOKIE } from '../middleware/requireAdmin.js';
 import { SESSION_TTL_SECONDS } from '../services/authService.js';
@@ -32,6 +33,8 @@ export function adminRouter({ authService, secureCookies }) {
   const loginLimiter = rateLimit({
     windowMs: 15 * 60_000,
     limit: 10,
+    keyGenerator: clientKey,
+    validate: { xForwardedForHeader: false },
     skipSuccessfulRequests: true,
     standardHeaders: 'draft-8',
     legacyHeaders: false,

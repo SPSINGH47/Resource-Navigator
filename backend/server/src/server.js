@@ -27,10 +27,20 @@ console.log(
     : 'No AI API keys set: search uses database full-text matching only. See .env.example.',
 );
 
+if (config.proxySecret) {
+  console.log('Direct access protection: on (only requests forwarded by Vercel are accepted)');
+} else if (config.secureCookies) {
+  console.warn(
+    '*** PROXY_SECRET is not set: anyone can call this API directly and fake their IP address ' +
+      'to get around rate limits. Set the same PROXY_SECRET here and in Vercel. ***',
+  );
+}
+
 const app = createApp({
   repository: createResourceRepository(pool),
   ai,
-  trustProxy: config.trustProxy,
+  proxySecret: config.proxySecret,
+  clientIpHeader: config.clientIpHeader,
   authService,
   secureCookies: config.secureCookies,
   corsOrigins: config.corsOrigins,
@@ -39,7 +49,8 @@ const app = createApp({
 });
 
 const server = app.listen(config.port, () => {
-  console.log(`Resource Navigator API listening on port ${config.port}`);
+  // The process id makes a restart visible: a new number means the server restarted.
+  console.log(`Resource Navigator API listening on port ${config.port} (process ${process.pid})`);
 });
 // Keep idle connections open longer than proxies in front of the API (the Vite dev
 // proxy, hosting load balancers) so they never reuse a socket this server just closed.
@@ -51,3 +62,15 @@ function shutdown() {
 }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
+
+// If something unexpected stops the server, say so clearly. Every request in flight is
+// cut off, which the Vite dev proxy reports as "http proxy error ... ECONNRESET".
+function crashed(kind) {
+  return (err) => {
+    console.error(`\n*** Backend stopped: ${kind} ***`);
+    console.error(err);
+    process.exit(1);
+  };
+}
+process.on('uncaughtException', crashed('uncaught exception'));
+process.on('unhandledRejection', crashed('unhandled promise rejection'));

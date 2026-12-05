@@ -11,18 +11,20 @@ import { resourcesRouter } from './routes/resources.js';
 import { adminRouter } from './routes/admin.js';
 import { createSearchService } from './services/searchService.js';
 import { createAbuseGuard } from './middleware/abuseGuard.js';
+import { clientKey, proxyGate } from './middleware/proxyGate.js';
 
 /**
  * Builds the Express app. Dependencies are injected so tests can supply fakes.
  * Admin routes are mounted only when an authService is given; without `ai`, search
  * uses the database's full-text matching only.
- * @param {{repository: object, ai?: object, abuseGuard?: object, trustProxy?: boolean|number, authService?: object, secureCookies?: boolean, corsOrigins?: string[], maxQueryLength?: number, maxResults?: number, logRequests?: boolean}} deps
+ * @param {{repository: object, ai?: object, abuseGuard?: object, proxySecret?: string, clientIpHeader?: string, authService?: object, secureCookies?: boolean, corsOrigins?: string[], maxQueryLength?: number, maxResults?: number, logRequests?: boolean}} deps
  */
 export function createApp({
   repository,
   ai,
   abuseGuard = createAbuseGuard(),
-  trustProxy = false,
+  proxySecret,
+  clientIpHeader = 'x-vercel-forwarded-for',
   authService,
   secureCookies = false,
   corsOrigins = [],
@@ -34,8 +36,8 @@ export function createApp({
   const searchService = createSearchService({ repository, ai, maxResults });
 
   app.disable('x-powered-by');
-  // Behind a hosting proxy, req.ip must come from X-Forwarded-For for rate limits and pauses to work.
-  app.set('trust proxy', trustProxy);
+  // X-Forwarded-For is never trusted: anyone can write it. The visitor's IP comes from proxyGate.
+  app.set('trust proxy', false);
   app.use(helmet());
   app.use(cors({ origin: corsOrigins.length ? corsOrigins : false, credentials: true }));
   app.use(express.json({ limit: '10kb' }));
@@ -45,6 +47,9 @@ export function createApp({
   const searchLimiter = rateLimit({
     windowMs: 60_000,
     limit: 30,
+    keyGenerator: clientKey,
+    // We deliberately ignore X-Forwarded-For (see proxyGate), so don't warn about it.
+    validate: { xForwardedForHeader: false },
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: {
@@ -53,6 +58,9 @@ export function createApp({
   });
 
   app.use('/health', healthRouter({ repository }));
+  app.use('/api', proxyGate({ secret: proxySecret, ipHeader: clientIpHeader }));
+  // The IP this API sees for you: lets you confirm after deploying that each visitor is told apart.
+  app.get('/api/client-ip', (req, res) => res.json({ ip: req.clientIp }));
   app.use(
     '/api/search',
     searchLimiter,

@@ -25,9 +25,11 @@ export const config = {
   },
   // Per AI call, per provider.
   aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS) || 4000,
-  // Set to the number of proxies in front of the API in production (e.g. 1), so the
-  // client's real IP is used for rate limits. Leave unset locally.
-  trustProxy: Number(process.env.TRUST_PROXY) || false,
+  // Production: the secret Vercel adds to every /api request it forwards (see
+  // frontend/vercel.json). Requests without it are refused. Leave unset locally.
+  proxySecret: process.env.PROXY_SECRET || undefined,
+  // Header holding the visitor's IP, set by Vercel. Only read when proxySecret is set.
+  clientIpHeader: (process.env.CLIENT_IP_HEADER || 'x-vercel-forwarded-for').toLowerCase(),
   maxQueryLength: 500,
   maxResults: 20,
 };
