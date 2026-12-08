@@ -7,6 +7,8 @@ import { seed } from '../src/db/seed.js';
 import { createResourceRepository } from '../src/db/resourceRepository.js';
 import { createAdminRepository } from '../src/db/adminRepository.js';
 import { createReviewRepository } from '../src/db/reviewRepository.js';
+import { parseDecision } from '../src/services/reviewDecision.js';
+import { CHECKLIST_IDS } from '../src/services/reviewChecklist.js';
 import { createAuthService, hashPassword } from '../src/services/authService.js';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -175,6 +177,65 @@ describe.skipIf(!url)('database integration', () => {
     }
     const dates = due.map((r) => r.next_review_due.getTime());
     expect(dates).toEqual([...dates].sort((a, b) => a - b));
+  });
+
+  it('records decisions as new reviews and applies them to the public view', async () => {
+    const reviews = createReviewRepository(pool);
+    const { rows: picked } = await pool.query(
+      'SELECT resource_id FROM public_resources ORDER BY resource_id DESC LIMIT 1',
+    );
+    const id = picked[0].resource_id;
+    const { rows: admin } = await pool.query(
+      `INSERT INTO admin_users (username, password_hash, role)
+       VALUES ('decider', 'x', 'administrator') RETURNING user_id`,
+    );
+    const reviewerId = admin[0].user_id;
+    const before = await reviews.findWithHistory(id);
+
+    // Reject: hidden from the public, reason and reviewer stored.
+    const rejected = await reviews.recordDecision({
+      resourceId: id,
+      reviewerId,
+      ...parseDecision({ verification_status: 'Rejected', rejection_reason: 'Closed permanently' }),
+    });
+    expect(rejected).toMatchObject({
+      resource_id: id,
+      verification_status: 'Rejected',
+      rejection_reason: 'Closed permanently',
+      reviewed_by: 'decider',
+      next_review_due: null,
+    });
+    expect(rejected.checklist).toEqual(Object.fromEntries(CHECKLIST_IDS.map((k) => [k, false])));
+    expect(await repo.findById(id)).toBeNull();
+
+    // Verify again: public again, due one month from today.
+    const verified = await reviews.recordDecision({
+      resourceId: id,
+      reviewerId,
+      ...parseDecision({
+        verification_status: 'Verified',
+        checklist: Object.fromEntries(CHECKLIST_IDS.map((k) => [k, true])),
+        verification_evidence: 'Called the office, Dec 2026',
+      }),
+    });
+    const { rows: due } = await pool.query("SELECT (current_date + interval '1 month')::date AS d");
+    expect(verified.next_review_due).toEqual(due[0].d);
+    expect(await repo.findById(id)).not.toBeNull();
+
+    // History is kept, newest first; earlier rows are unchanged.
+    const after = await reviews.findWithHistory(id);
+    expect(after.history.map((r) => r.verification_status).slice(0, 2)).toEqual(['Verified', 'Rejected']);
+    expect(after.history.slice(2)).toEqual(before.history);
+    expect(after.resource.resource_id).toBe(id);
+
+    expect(await reviews.findWithHistory(2_000_000_000)).toBeNull();
+    expect(
+      await reviews.recordDecision({
+        resourceId: 2_000_000_000,
+        reviewerId,
+        ...parseDecision({ verification_status: 'Rejected', rejection_reason: 'x' }),
+      }),
+    ).toBeNull();
   });
 
   it('migrations are idempotent', async () => {

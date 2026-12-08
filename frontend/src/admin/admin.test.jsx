@@ -33,9 +33,32 @@ const QUEUED = {
   next_review_due: null,
 };
 
+const ITEMS = [
+  { id: 'org_active', label: 'The organization exists and is currently operating' },
+  { id: 'phone', label: 'Phone number confirmed' },
+];
+const DETAIL = {
+  resource: { ...QUEUED, description: 'Weekly groceries', contact_phone: '604-555-0100' },
+  history: [
+    {
+      review_id: 3,
+      verification_status: 'Pending',
+      reviewed_at: '2026-12-01T10:00:00Z',
+      reviewed_by: null,
+      checklist: null,
+      verification_evidence: null,
+      rejection_reason: null,
+      next_review_due: null,
+    },
+  ],
+  checklist_items: ITEMS,
+};
+
+let saved;
 let signedIn;
 beforeEach(() => {
   signedIn = false;
+  saved = [];
   vi.stubGlobal(
     'fetch',
     mockFetch({
@@ -59,6 +82,11 @@ beforeEach(() => {
       'GET /api/admin/reviews': () =>
         signedIn ? { body: { statuses: ['Pending', 'Flagged'], count: 1, reviews: [QUEUED] } } : UNAUTH,
       'GET /api/admin/reviews/due': () => (signedIn ? { body: { count: 0, reviews: [] } } : UNAUTH),
+      'GET /api/admin/resources/7': () => (signedIn ? { body: DETAIL } : UNAUTH),
+      'POST /api/admin/resources/7/reviews': ({ body }) => {
+        saved.push(JSON.parse(body));
+        return { status: 201, body: { review: { review_id: 9, resource_id: 7 } } };
+      },
       'POST /api/admin/logout': () => {
         signedIn = false;
         return { body: { status: 'ok' } };
@@ -141,5 +169,83 @@ describe('admin', () => {
     );
     renderAt('/admin');
     expect(await screen.findByRole('alert')).toHaveTextContent('No access.');
+  });
+
+  it('opens the review page from the queue', async () => {
+    signedIn = true;
+    const user = userEvent.setup();
+    renderAt('/admin');
+    await user.click(await screen.findByRole('link', { name: 'Review Burnaby Food Bank' }));
+    expect(await screen.findByRole('heading', { name: 'Burnaby Food Bank' })).toBeInTheDocument();
+    expect(screen.getByText('Weekly groceries')).toBeInTheDocument();
+    expect(screen.getByText('0 of 2 confirmed. All are required to verify.')).toBeInTheDocument();
+  });
+
+  it('will not verify until every item is checked and evidence is given', async () => {
+    signedIn = true;
+    const user = userEvent.setup();
+    renderAt('/admin/resources/7');
+    const approve = await screen.findByRole('button', { name: 'Approve and verify' });
+
+    await user.click(screen.getByLabelText(ITEMS[0].label));
+    await user.click(approve);
+    expect(screen.getByRole('alert')).toHaveTextContent('Confirm every checklist item');
+
+    await user.click(screen.getByLabelText(ITEMS[1].label));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.click(approve);
+    expect(screen.getByRole('alert')).toHaveTextContent('Record the evidence');
+    expect(saved).toEqual([]);
+
+    await user.type(screen.getByLabelText('Evidence and notes'), 'Called the office');
+    await user.click(approve);
+    expect(await screen.findByRole('heading', { name: 'Welcome, devadmin' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('"Burnaby Food Bank" was verified.');
+    expect(saved).toEqual([
+      {
+        verification_status: 'Verified',
+        checklist: { org_active: true, phone: true },
+        verification_evidence: 'Called the office',
+        rejection_reason: null,
+      },
+    ]);
+  });
+
+  it('rejects with a reason', async () => {
+    signedIn = true;
+    const user = userEvent.setup();
+    renderAt('/admin/resources/7');
+    const reject = await screen.findByRole('button', { name: 'Reject' });
+    await user.click(reject);
+    expect(screen.getByRole('alert')).toHaveTextContent('Give a reason');
+
+    await user.type(screen.getByLabelText('Reason for rejecting'), 'Closed in 2025');
+    await user.click(reject);
+    expect(await screen.findByText(/was rejected/)).toBeInTheDocument();
+    expect(saved[0]).toMatchObject({
+      verification_status: 'Rejected',
+      checklist: { org_active: false, phone: false },
+      rejection_reason: 'Closed in 2025',
+    });
+  });
+
+  it('shows the server error and stays on the page', async () => {
+    signedIn = true;
+    const base = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, options) =>
+      options?.method === 'POST' && url === '/api/admin/resources/7/reviews'
+        ? {
+            ok: false,
+            status: 400,
+            json: async () => ({ error: { code: 'INVALID_DECISION', message: 'Server said no.' } }),
+          }
+        : base(url, options),
+    );
+    const user = userEvent.setup();
+    renderAt('/admin/resources/7');
+    await user.type(await screen.findByLabelText('Evidence and notes'), 'Phone disconnected');
+    await user.click(screen.getByRole('button', { name: 'Flag for follow-up' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server said no.');
+    expect(screen.getByRole('heading', { name: 'Burnaby Food Bank' })).toBeInTheDocument();
   });
 });

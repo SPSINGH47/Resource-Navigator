@@ -181,6 +181,12 @@ describe('review dashboard', () => {
       stats: vi.fn(async () => STATS),
       listByStatus: vi.fn(async () => [ROW]),
       listDue: vi.fn(async () => [{ ...ROW, verification_status: 'Verified' }]),
+      findWithHistory: vi.fn(async (id) =>
+        id === 7 ? { resource: { resource_id: 7, service_name: 'Food Bank' }, history: [] } : null,
+      ),
+      recordDecision: vi.fn(async (d) =>
+        d.resourceId === 7 ? { review_id: 50, resource_id: 7, verification_status: d.status } : null,
+      ),
     };
     const adminRepository = {
       findByUsername: vi.fn(async (u) => users.find((x) => x.username === u) ?? null),
@@ -199,7 +205,7 @@ describe('review dashboard', () => {
     return agent;
   }
 
-  it.each(['/api/admin/stats', '/api/admin/reviews', '/api/admin/reviews/due'])(
+  it.each(['/api/admin/stats', '/api/admin/reviews', '/api/admin/reviews/due', '/api/admin/resources/7'])(
     'requires a session for %s',
     async (path) => {
       const res = await request(reviewApp).get(path);
@@ -259,5 +265,80 @@ describe('review dashboard', () => {
     const agent = request.agent(app);
     await agent.post('/api/admin/login').send({ username: 'alice', password: PASSWORD });
     expect((await agent.get('/api/admin/stats')).status).toBe(404);
+  });
+
+  describe('GET /api/admin/resources/:id', () => {
+    it('returns the resource, its history and the checklist', async () => {
+      const res = await (await signedInAgent('mo')).get('/api/admin/resources/7');
+      expect(res.status).toBe(200);
+      expect(res.body.resource.service_name).toBe('Food Bank');
+      expect(res.body.history).toEqual([]);
+      expect(res.body.checklist_items).toHaveLength(7);
+      expect(res.body.checklist_items[0]).toEqual({ id: 'org_active', label: expect.any(String) });
+    });
+
+    it('returns 404 for an unknown resource', async () => {
+      const res = await (await signedInAgent()).get('/api/admin/resources/999');
+      expect(res.status).toBe(404);
+    });
+
+    it.each(['0', '-1', '1.5', 'abc', '1e3', '2147483648', '99999999999999999999'])(
+      'rejects the id %s',
+      async (id) => {
+        const res = await (await signedInAgent()).get(`/api/admin/resources/${id}`);
+        expect(res.status).toBe(400);
+        expect(res.body.error.code).toBe('INVALID_ID');
+        expect(reviewRepository.findWithHistory).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  describe('POST /api/admin/resources/:id/reviews', () => {
+    const REJECT = { verification_status: 'Rejected', rejection_reason: 'Closed permanently' };
+
+    it('requires a session', async () => {
+      const res = await request(reviewApp).post('/api/admin/resources/7/reviews').send(REJECT);
+      expect(res.status).toBe(401);
+      expect(reviewRepository.recordDecision).not.toHaveBeenCalled();
+    });
+
+    it('records the decision as the signed-in reviewer', async () => {
+      const res = await (await signedInAgent('mo')).post('/api/admin/resources/7/reviews').send(REJECT);
+      expect(res.status).toBe(201);
+      expect(res.body.review).toMatchObject({ review_id: 50, verification_status: 'Rejected' });
+      expect(reviewRepository.recordDecision).toHaveBeenCalledWith(
+        expect.objectContaining({
+          resourceId: 7,
+          reviewerId: 2,
+          status: 'Rejected',
+          rejectionReason: 'Closed permanently',
+        }),
+      );
+    });
+
+    it('ignores a reviewer id sent in the body', async () => {
+      await (
+        await signedInAgent('mo')
+      )
+        .post('/api/admin/resources/7/reviews')
+        .send({ ...REJECT, reviewed_by: 1, reviewerId: 1 });
+      expect(reviewRepository.recordDecision.mock.calls[0][0].reviewerId).toBe(2);
+    });
+
+    it('returns 400 for an invalid decision without saving', async () => {
+      const res = await (
+        await signedInAgent()
+      )
+        .post('/api/admin/resources/7/reviews')
+        .send({ verification_status: 'Verified', checklist: {} });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('INVALID_DECISION');
+      expect(reviewRepository.recordDecision).not.toHaveBeenCalled();
+    });
+
+    it('returns 404 for an unknown resource', async () => {
+      const res = await (await signedInAgent()).post('/api/admin/resources/999/reviews').send(REJECT);
+      expect(res.status).toBe(404);
+    });
   });
 });

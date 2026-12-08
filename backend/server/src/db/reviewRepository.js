@@ -17,6 +17,16 @@ const QUEUE_COLUMNS = `
 
 export const REVIEW_STATUSES = ['Pending', 'Verified', 'Rejected', 'Flagged'];
 
+const RESOURCE_COLUMNS = `
+  resource_id, service_type, service_name, description, physical_address, city,
+  contact_phone, official_url, operating_hours, eligibility_criteria, language_support,
+  created_at`;
+
+const REVIEW_COLUMNS = `
+  rr.review_id, rr.resource_id, rr.verification_status, rr.reviewed_at, rr.next_review_due,
+  rr.verification_evidence, rr.rejection_reason, rr.checklist,
+  u.username AS reviewed_by`;
+
 /**
  * @param {import('pg').Pool} pool
  */
@@ -80,6 +90,56 @@ export function createReviewRepository(pool) {
         [limit],
       );
       return rows;
+    },
+
+    /**
+     * One resource (any status) with its full review history, newest first.
+     * history[0] is the latest review, which decides the resource's status.
+     * @param {number} resourceId
+     * @returns {Promise<{resource: object, history: object[]}|null>}
+     */
+    async findWithHistory(resourceId) {
+      const { rows } = await pool.query(
+        `SELECT ${RESOURCE_COLUMNS} FROM verified_resources WHERE resource_id = $1`,
+        [resourceId],
+      );
+      if (!rows[0]) return null;
+      const { rows: history } = await pool.query(
+        `SELECT ${REVIEW_COLUMNS}
+           FROM resource_reviews rr
+           LEFT JOIN admin_users u ON u.user_id = rr.reviewed_by
+          WHERE rr.resource_id = $1
+          ORDER BY rr.reviewed_at DESC NULLS LAST, rr.review_id DESC`,
+        [resourceId],
+      );
+      return { resource: rows[0], history };
+    },
+
+    /**
+     * Records a decision as a NEW review row (old rows are never changed: they are the
+     * audit trail). Verified decisions are due for review again in one month (FR11).
+     * @param {{resourceId: number, reviewerId: number, status: string, checklist: object,
+     *   evidence: string|null, rejectionReason: string|null}} decision
+     * @returns {Promise<object|null>} The new review, or null if the resource doesn't exist.
+     */
+    async recordDecision({ resourceId, reviewerId, status, checklist, evidence, rejectionReason }) {
+      const { rows } = await pool.query(
+        `WITH inserted AS (
+           INSERT INTO resource_reviews
+             (resource_id, reviewed_by, reviewed_at, verification_status,
+              verification_evidence, rejection_reason, checklist, next_review_due)
+           SELECT r.resource_id, $2, now(), $3::verification_status, $4, $5, $6::jsonb,
+                  CASE WHEN $3 = 'Verified' THEN (current_date + interval '1 month')::date END
+             FROM verified_resources r
+            WHERE r.resource_id = $1
+           RETURNING *
+         )
+         SELECT ${REVIEW_COLUMNS}
+           FROM inserted rr
+           LEFT JOIN admin_users u ON u.user_id = rr.reviewed_by`,
+        [resourceId, reviewerId, status, evidence, rejectionReason, JSON.stringify(checklist)],
+      );
+      return rows[0] ?? null;
     },
   };
 }

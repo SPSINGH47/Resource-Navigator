@@ -6,3 +6,6 @@ afterEach(() => cleanup());
 
 // jsdom does not implement scrolling.
 Element.prototype.scrollIntoView = () => {};
+
+// jsdom has no layout, so scrolling is a no-op in tests.
+window.scrollTo = () => {};

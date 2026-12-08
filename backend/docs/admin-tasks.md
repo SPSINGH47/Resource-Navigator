@@ -102,13 +102,13 @@ Counts of resources by **latest** review status (Pending, Verified, Rejected, Fl
 many Verified resources are overdue for review. These replace the `—` placeholders in
 `AdminDashboard.jsx`.
 
-### B. Review queue: `GET /api/admin/reviews?status=Pending` — done (no "Review" action until C)
+### B. Review queue: `GET /api/admin/reviews?status=Pending` — done
 
 Resources whose latest review has the given status (default: Pending and Flagged), with the
 resource fields and the latest review: who reviewed it, when, evidence and rejection reason.
 Show this as a table on the dashboard, with a "Review" action for each row.
 
-### C. Record a decision (FR10): `POST /api/admin/resources/:id/reviews`
+### C. Record a decision (FR10): `POST /api/admin/resources/:id/reviews` — done with the suggested defaults (checklist in `services/reviewChecklist.js`, `checklist jsonb` column, both roles can decide)
 
 ```json
 {

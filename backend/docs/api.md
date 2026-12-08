@@ -316,3 +316,75 @@ INVALID_STATUS`. At most 200 rows.
 Verified resources due for their monthly review (`next_review_due` today or earlier), oldest due
 date first. Same row shape as above: `{ "count": 22, "reviews": [...] }`. They stay public until a
 reviewer records a new decision.
+
+### GET /api/admin/resources/:id
+
+One resource in **any** status (unlike the public `/api/resources/:id`), with its full review
+history (newest first; `history[0]` is the current status) and the checklist to review it
+against. `400 INVALID_ID` for a bad id, `404 NOT_FOUND` if it doesn't exist.
+
+```json
+{
+  "resource": {
+    "resource_id": 1,
+    "service_name": "Lookout Society",
+    "city": "New Westminster",
+    "...": "all columns"
+  },
+  "history": [
+    {
+      "review_id": 1,
+      "resource_id": 1,
+      "verification_status": "Verified",
+      "reviewed_at": "2026-09-15T00:00:00.000Z",
+      "next_review_due": "2026-10-15T00:00:00.000Z",
+      "verification_evidence": "211 BC agency listing ...",
+      "rejection_reason": null,
+      "checklist": null,
+      "reviewed_by": null
+    }
+  ],
+  "checklist_items": [
+    {
+      "id": "org_active",
+      "label": "The organization exists and is currently operating"
+    }
+  ]
+}
+```
+
+### POST /api/admin/resources/:id/reviews
+
+Records a decision (FR10) as a **new** review by the signed-in account. Earlier reviews are
+never changed. Any signed-in role can record one.
+
+```json
+{
+  "verification_status": "Verified",
+  "checklist": {
+    "org_active": true,
+    "address": true,
+    "phone": true,
+    "hours": true,
+    "eligibility": true,
+    "official_url": true,
+    "evidence_source": true
+  },
+  "verification_evidence": "211 BC listing and official contact page, Dec 2026",
+  "rejection_reason": null
+}
+```
+
+| `verification_status` | Requires                                                 | Effect                                      |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------- |
+| `Verified`            | Every checklist item `true`, and `verification_evidence` | Public; `next_review_due` = today + 1 month |
+| `Flagged`             | `verification_evidence` (a note on what needs checking)  | Hidden from the public                      |
+| `Rejected`            | `rejection_reason`                                       | Hidden from the public                      |
+
+Checklist items left out are stored as `false`; unknown items are refused. Evidence is at
+most 2000 characters and the reason at most 1000. `rejection_reason` is only stored for
+`Rejected`. The reviewer always comes from the session, never from the body.
+
+Response `201`: `{ "review": { ...the new review, same shape as history above } }`.
+`400 INVALID_DECISION` (with a message saying what's missing), `400 INVALID_ID`,
+`401 UNAUTHENTICATED`, `404 NOT_FOUND`.

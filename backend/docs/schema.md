@@ -13,6 +13,15 @@ Defined in `server/src/db/migrations/001_init.sql`, following the project ERD.
 `Verified`. Every public query reads from this view, so pending, flagged and
 rejected resources never reach users (FR9).
 
+`002_lock_down_public_api.sql` turns on row-level security so Supabase's REST API can't
+read the tables. `003_review_checklist.sql` adds `resource_reviews.checklist` (`jsonb`): the
+reviewer's true/false answer to each checklist item in
+`server/src/services/reviewChecklist.js`, saved with each decision from the admin page. It is
+`NULL` for seed reviews. **ERD change:** add `checklist jsonb` to `resource_reviews`.
+
+Reviews are never edited. Each decision inserts a new row, and the latest row decides the
+status. A `Verified` decision sets `next_review_due` to one month later (FR11).
+
 Indexes: `lower(city)`, `service_type`, the latest-review lookup, and a GIN full-text
 index over service type, name, description and eligibility.
 

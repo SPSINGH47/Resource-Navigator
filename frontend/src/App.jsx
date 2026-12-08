@@ -8,6 +8,7 @@ import NotFound from './pages/NotFound.jsx';
 import AdminLogin from './admin/AdminLogin.jsx';
 import AdminLayout from './admin/AdminLayout.jsx';
 import AdminDashboard from './admin/AdminDashboard.jsx';
+import AdminReview from './admin/AdminReview.jsx';
 import RequireAdmin from './admin/RequireAdmin.jsx';
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="resources/:id" element={<AdminReview />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

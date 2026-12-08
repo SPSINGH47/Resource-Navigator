@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { CalendarClock, ClipboardCheck } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { CalendarClock, CircleCheck, ClipboardCheck } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useApi } from '../lib/useApi.js';
 import { ErrorMessage } from '../components/Status.jsx';
@@ -84,8 +84,19 @@ function ReviewList({ apiKey, fetcher, caption, columns, empty }) {
 
 export default function AdminDashboard() {
   const { user } = useAdminSession();
+  // Set by the review page after a decision is saved.
+  const notice = useLocation().state?.notice;
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
+      {notice && (
+        <p
+          role="status"
+          className="mb-6 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800"
+        >
+          <CircleCheck className="size-5 shrink-0" aria-hidden="true" />
+          {notice}
+        </p>
+      )}
       <h1 className="text-3xl font-bold text-slate-900">Welcome, {user.username}</h1>
       <p className="mt-2 mb-8 text-slate-600">Review and manage community resource listings.</p>
 
@@ -100,7 +111,7 @@ export default function AdminDashboard() {
           apiKey="admin-queue"
           fetcher={api.admin.reviews}
           caption="Resources waiting for review"
-          columns={['status', 'reviewed']}
+          columns={['status', 'reviewed', 'action']}
           empty={
             <EmptyState icon={ClipboardCheck} title="Nothing waiting for review">
               New and flagged listings will appear here.
@@ -118,7 +129,7 @@ export default function AdminDashboard() {
           apiKey="admin-due"
           fetcher={api.admin.dueReviews}
           caption="Verified resources due for review"
-          columns={['due', 'reviewed']}
+          columns={['due', 'reviewed', 'action']}
           empty={
             <EmptyState icon={CalendarClock} title="All verified listings are up to date">
               Listings appear here once their monthly review date passes.

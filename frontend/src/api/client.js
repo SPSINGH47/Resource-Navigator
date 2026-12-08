@@ -121,5 +121,17 @@ export const api = {
 
     /** GET /api/admin/reviews/due → {count, reviews}: Verified resources due for their monthly review. */
     dueReviews: () => request('GET', '/api/admin/reviews/due', undefined, { retry: true }),
+
+    /** GET /api/admin/resources/:id → {resource, history, checklist_items}: any status. */
+    getResource: (id) =>
+      request('GET', `/api/admin/resources/${encodeURIComponent(id)}`, undefined, { retry: true }),
+
+    /**
+     * POST /api/admin/resources/:id/reviews → {review}. Never retried: it saves a decision.
+     * @param {number|string} id
+     * @param {{verification_status: 'Verified'|'Flagged'|'Rejected', checklist: Record<string, boolean>, verification_evidence?: string, rejection_reason?: string}} decision
+     */
+    recordReview: (id, decision) =>
+      request('POST', `/api/admin/resources/${encodeURIComponent(id)}/reviews`, decision),
   },
 };

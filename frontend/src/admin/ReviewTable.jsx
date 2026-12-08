@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { CategoryBadge } from '../components/Badges.jsx';
 import { formatDate } from '../lib/format.js';
 
@@ -33,6 +34,18 @@ const COLUMNS = {
       ),
   },
   due: { label: 'Review due', cell: (r) => formatDate(r.next_review_due) ?? '—' },
+  action: {
+    label: <span className="sr-only">Actions</span>,
+    cell: (r) => (
+      <Link
+        to={`/admin/resources/${r.resource_id}`}
+        aria-label={`Review ${r.service_name}`}
+        className="inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+      >
+        Review
+      </Link>
+    ),
+  },
 };
 
 /**
@@ -61,7 +74,7 @@ export function ReviewTable({ caption, rows, columns }) {
         </thead>
         <tbody className="divide-y divide-slate-100">
           {rows.map((r) => (
-            <tr key={r.resource_id} className="align-top">
+            <tr key={r.resource_id} className="align-middle">
               <th scope="row" className="py-3 pr-4 font-normal">
                 <span className="block font-semibold text-slate-900">{r.service_name}</span>
                 <span className="mt-1 inline-block">

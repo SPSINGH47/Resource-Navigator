@@ -5,12 +5,26 @@ import { HttpError } from '../middleware/errors.js';
 import { requireAdmin, SESSION_COOKIE } from '../middleware/requireAdmin.js';
 import { SESSION_TTL_SECONDS } from '../services/authService.js';
 import { REVIEW_STATUSES } from '../db/reviewRepository.js';
+import { CHECKLIST_ITEMS } from '../services/reviewChecklist.js';
+import { parseDecision } from '../services/reviewDecision.js';
 
 const MAX_USERNAME_LENGTH = 64;
 const MAX_PASSWORD_LENGTH = 200;
 // Upper bound on rows in one review list; the dataset is ~100 resources.
 const REVIEW_LIST_LIMIT = 200;
 const DEFAULT_QUEUE_STATUSES = ['Pending', 'Flagged'];
+
+// PostgreSQL integer columns hold up to 2^31 - 1.
+const MAX_ID = 2_147_483_647;
+
+/** "/resources/42" → 42; throws 400 for anything that isn't a valid id. */
+function parseId(value) {
+  const id = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(id) || id < 1 || id > MAX_ID) {
+    throw new HttpError(400, 'INVALID_ID', 'Resource id must be a positive whole number.');
+  }
+  return id;
+}
 
 /** "Pending,Flagged" → ['Pending', 'Flagged']; throws 400 on anything else. */
 function parseStatuses(value) {
@@ -115,6 +129,26 @@ export function adminRouter({ authService, secureCookies, reviewRepository }) {
       const statuses = parseStatuses(req.query.status);
       const reviews = await reviewRepository.listByStatus({ statuses, limit: REVIEW_LIST_LIMIT });
       res.json({ statuses, count: reviews.length, reviews });
+    });
+
+    // One resource in any status, with its review history and the checklist to review it against.
+    router.get('/resources/:id', signedIn, async (req, res) => {
+      const found = await reviewRepository.findWithHistory(parseId(req.params.id));
+      if (!found) throw new HttpError(404, 'NOT_FOUND', 'This resource was not found.');
+      res.json({ ...found, checklist_items: CHECKLIST_ITEMS });
+    });
+
+    // FR10: record a decision. Always inserts a new review; history is never edited.
+    router.post('/resources/:id/reviews', signedIn, async (req, res) => {
+      const resourceId = parseId(req.params.id);
+      const decision = parseDecision(req.body);
+      const review = await reviewRepository.recordDecision({
+        resourceId,
+        reviewerId: req.admin.user_id,
+        ...decision,
+      });
+      if (!review) throw new HttpError(404, 'NOT_FOUND', 'This resource was not found.');
+      res.status(201).json({ review });
     });
   }
 
