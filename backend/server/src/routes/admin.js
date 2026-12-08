@@ -7,6 +7,7 @@ import { SESSION_TTL_SECONDS } from '../services/authService.js';
 import { REVIEW_STATUSES } from '../db/reviewRepository.js';
 import { CHECKLIST_ITEMS } from '../services/reviewChecklist.js';
 import { parseDecision } from '../services/reviewDecision.js';
+import { parseResourceEdit, SERVICE_TYPES } from '../services/resourceEdit.js';
 
 const MAX_USERNAME_LENGTH = 64;
 const MAX_PASSWORD_LENGTH = 200;
@@ -135,7 +136,7 @@ export function adminRouter({ authService, secureCookies, reviewRepository }) {
     router.get('/resources/:id', signedIn, async (req, res) => {
       const found = await reviewRepository.findWithHistory(parseId(req.params.id));
       if (!found) throw new HttpError(404, 'NOT_FOUND', 'This resource was not found.');
-      res.json({ ...found, checklist_items: CHECKLIST_ITEMS });
+      res.json({ ...found, checklist_items: CHECKLIST_ITEMS, service_types: SERVICE_TYPES });
     });
 
     // FR10: record a decision. Always inserts a new review; history is never edited.
@@ -150,6 +151,24 @@ export function adminRouter({ authService, secureCookies, reviewRepository }) {
       if (!review) throw new HttpError(404, 'NOT_FOUND', 'This resource was not found.');
       res.status(201).json({ review });
     });
+
+    // Task E: administrators fix a listing's details. Any real change puts it back to
+    // Pending, hidden from the public until a reviewer verifies it again.
+    router.patch(
+      '/resources/:id',
+      requireAdmin({ authService, roles: ['administrator'] }),
+      async (req, res) => {
+        const resourceId = parseId(req.params.id);
+        const fields = parseResourceEdit(req.body);
+        const result = await reviewRepository.updateDetails({
+          resourceId,
+          editorId: req.admin.user_id,
+          fields,
+        });
+        if (!result) throw new HttpError(404, 'NOT_FOUND', 'This resource was not found.');
+        res.json(result);
+      },
+    );
   }
 
   return router;

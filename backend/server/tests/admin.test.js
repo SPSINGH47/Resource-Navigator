@@ -184,6 +184,15 @@ describe('review dashboard', () => {
       findWithHistory: vi.fn(async (id) =>
         id === 7 ? { resource: { resource_id: 7, service_name: 'Food Bank' }, history: [] } : null,
       ),
+      updateDetails: vi.fn(async ({ resourceId, fields }) =>
+        resourceId === 7
+          ? {
+              resource: { resource_id: 7, ...fields },
+              changed: Object.keys(fields),
+              review: { review_id: 51 },
+            }
+          : null,
+      ),
       recordDecision: vi.fn(async (d) =>
         d.resourceId === 7 ? { review_id: 50, resource_id: 7, verification_status: d.status } : null,
       ),
@@ -339,6 +348,55 @@ describe('review dashboard', () => {
     it('returns 404 for an unknown resource', async () => {
       const res = await (await signedInAgent()).post('/api/admin/resources/999/reviews').send(REJECT);
       expect(res.status).toBe(404);
+    });
+  });
+
+  describe('PATCH /api/admin/resources/:id', () => {
+    it('lets an administrator edit, recording them as the editor', async () => {
+      const res = await (
+        await signedInAgent('alice')
+      )
+        .patch('/api/admin/resources/7')
+        .send({ contact_phone: '604-555-0100' });
+      expect(res.status).toBe(200);
+      expect(res.body.changed).toEqual(['contact_phone']);
+      expect(reviewRepository.updateDetails).toHaveBeenCalledWith({
+        resourceId: 7,
+        editorId: 1,
+        fields: { contact_phone: '604-555-0100' },
+      });
+    });
+
+    it('does not let moderators edit', async () => {
+      const res = await (
+        await signedInAgent('mo')
+      )
+        .patch('/api/admin/resources/7')
+        .send({ contact_phone: '604-555-0100' });
+      expect(res.status).toBe(403);
+      expect(reviewRepository.updateDetails).not.toHaveBeenCalled();
+    });
+
+    it('requires a session', async () => {
+      const res = await request(reviewApp).patch('/api/admin/resources/7').send({ city: 'Surrey' });
+      expect(res.status).toBe(401);
+    });
+
+    it('returns 400 for an invalid edit without saving', async () => {
+      const res = await (await signedInAgent()).patch('/api/admin/resources/7').send({ service_name: '' });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('INVALID_RESOURCE');
+      expect(reviewRepository.updateDetails).not.toHaveBeenCalled();
+    });
+
+    it('returns 404 for an unknown resource', async () => {
+      const res = await (await signedInAgent()).patch('/api/admin/resources/999').send({ city: 'Surrey' });
+      expect(res.status).toBe(404);
+    });
+
+    it('lists the categories on the review endpoint', async () => {
+      const res = await (await signedInAgent()).get('/api/admin/resources/7');
+      expect(res.body.service_types).toContain('Senior Support');
     });
   });
 });

@@ -22,6 +22,20 @@ const RESOURCE_COLUMNS = `
   contact_phone, official_url, operating_hours, eligibility_criteria, language_support,
   created_at`;
 
+// Columns updateDetails may write. Column names are never taken from user input.
+const EDITABLE_COLUMNS = [
+  'service_type',
+  'service_name',
+  'description',
+  'physical_address',
+  'city',
+  'contact_phone',
+  'official_url',
+  'operating_hours',
+  'eligibility_criteria',
+  'language_support',
+];
+
 const REVIEW_COLUMNS = `
   rr.review_id, rr.resource_id, rr.verification_status, rr.reviewed_at, rr.next_review_due,
   rr.verification_evidence, rr.rejection_reason, rr.checklist,
@@ -140,6 +154,65 @@ export function createReviewRepository(pool) {
         [resourceId, reviewerId, status, evidence, rejectionReason, JSON.stringify(checklist)],
       );
       return rows[0] ?? null;
+    },
+
+    /**
+     * Changes a resource's details and, if anything actually changed, puts it back to
+     * Pending (a new review row by the editor) so it is re-checked before it is public
+     * again. Both happen in one transaction.
+     * @param {{resourceId: number, editorId: number, fields: Record<string, string|null>}} edit
+     * @returns {Promise<{resource: object, changed: string[], review: object|null}|null>}
+     *   null if the resource doesn't exist; review is null when nothing changed.
+     */
+    async updateDetails({ resourceId, editorId, fields }) {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query(
+          `SELECT ${RESOURCE_COLUMNS} FROM verified_resources WHERE resource_id = $1 FOR UPDATE`,
+          [resourceId],
+        );
+        const current = rows[0];
+        if (!current) {
+          await client.query('ROLLBACK');
+          return null;
+        }
+
+        const changed = EDITABLE_COLUMNS.filter(
+          (column) => column in fields && fields[column] !== current[column],
+        );
+        if (!changed.length) {
+          await client.query('ROLLBACK');
+          return { resource: current, changed, review: null };
+        }
+
+        const { rows: updated } = await client.query(
+          `UPDATE verified_resources
+              SET ${changed.map((column, i) => `${column} = $${i + 2}`).join(', ')}
+            WHERE resource_id = $1
+        RETURNING ${RESOURCE_COLUMNS}`,
+          [resourceId, ...changed.map((column) => fields[column])],
+        );
+        const { rows: review } = await client.query(
+          `WITH inserted AS (
+             INSERT INTO resource_reviews
+               (resource_id, reviewed_by, reviewed_at, verification_status, verification_evidence)
+             VALUES ($1, $2, now(), 'Pending', $3)
+             RETURNING *
+           )
+           SELECT ${REVIEW_COLUMNS}
+             FROM inserted rr
+             LEFT JOIN admin_users u ON u.user_id = rr.reviewed_by`,
+          [resourceId, editorId, `Details edited (${changed.join(', ')}). Needs re-verification.`],
+        );
+        await client.query('COMMIT');
+        return { resource: updated[0], changed, review: review[0] };
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
     },
   };
 }

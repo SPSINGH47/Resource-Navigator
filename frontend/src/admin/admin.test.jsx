@@ -52,18 +52,23 @@ const DETAIL = {
     },
   ],
   checklist_items: ITEMS,
+  service_types: ['Housing', 'Food'],
 };
 
 let saved;
+let edits;
+let role;
 let signedIn;
 beforeEach(() => {
   signedIn = false;
   saved = [];
+  edits = [];
+  role = 'administrator';
   vi.stubGlobal(
     'fetch',
     mockFetch({
       'GET /api/cities': { body: { cities: [] } },
-      'GET /api/admin/me': () => (signedIn ? { body: { user: USER } } : UNAUTH),
+      'GET /api/admin/me': () => (signedIn ? { body: { user: { ...USER, role } } } : UNAUTH),
       'POST /api/admin/login': ({ body }) => {
         const { password } = JSON.parse(body);
         if (password !== 'right password') {
@@ -83,6 +88,17 @@ beforeEach(() => {
         signedIn ? { body: { statuses: ['Pending', 'Flagged'], count: 1, reviews: [QUEUED] } } : UNAUTH,
       'GET /api/admin/reviews/due': () => (signedIn ? { body: { count: 0, reviews: [] } } : UNAUTH),
       'GET /api/admin/resources/7': () => (signedIn ? { body: DETAIL } : UNAUTH),
+      'PATCH /api/admin/resources/7': ({ body }) => {
+        const fields = JSON.parse(body);
+        edits.push(fields);
+        return {
+          body: {
+            resource: { ...DETAIL.resource, ...fields },
+            changed: Object.keys(fields),
+            review: { review_id: 10, verification_status: 'Pending' },
+          },
+        };
+      },
       'POST /api/admin/resources/7/reviews': ({ body }) => {
         saved.push(JSON.parse(body));
         return { status: 201, body: { review: { review_id: 9, resource_id: 7 } } };
@@ -247,5 +263,61 @@ describe('admin', () => {
     await user.click(screen.getByRole('button', { name: 'Flag for follow-up' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Server said no.');
     expect(screen.getByRole('heading', { name: 'Burnaby Food Bank' })).toBeInTheDocument();
+  });
+
+  it('lets an administrator edit details, sending only what changed', async () => {
+    signedIn = true;
+    const user = userEvent.setup();
+    renderAt('/admin/resources/7');
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    expect(screen.getByLabelText('Category (required)')).toHaveValue('Food');
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Nothing has changed yet.');
+
+    const phone = screen.getByLabelText('Phone');
+    await user.clear(phone);
+    await user.type(phone, '604-555-0199');
+    expect(screen.getByText('1 field changed')).toBeInTheDocument();
+    const loads = () =>
+      fetch.mock.calls.filter(
+        ([url, options]) => url === '/api/admin/resources/7' && options.method === 'GET',
+      ).length;
+    const loadsBefore = loads();
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText(/Changes saved. This listing is now Pending review/)).toBeInTheDocument();
+    expect(edits).toEqual([{ contact_phone: '604-555-0199' }]);
+    // The listing was loaded again after saving.
+    await waitFor(() => expect(loads()).toBe(loadsBefore + 1));
+  });
+
+  it('does not let an administrator save an empty required field', async () => {
+    signedIn = true;
+    const user = userEvent.setup();
+    renderAt('/admin/resources/7');
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    await user.clear(screen.getByLabelText('Name (required)'));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Name is required.');
+    expect(edits).toEqual([]);
+  });
+
+  it('cancels editing without saving', async () => {
+    signedIn = true;
+    const user = userEvent.setup();
+    renderAt('/admin/resources/7');
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('heading', { name: 'Listing details' })).toBeInTheDocument();
+    expect(edits).toEqual([]);
+  });
+
+  it('does not offer editing to moderators', async () => {
+    signedIn = true;
+    role = 'moderator';
+    renderAt('/admin/resources/7');
+    expect(await screen.findByRole('heading', { name: 'Listing details' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit details' })).not.toBeInTheDocument();
   });
 });

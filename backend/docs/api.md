@@ -388,3 +388,49 @@ most 2000 characters and the reason at most 1000. `rejection_reason` is only sto
 Response `201`: `{ "review": { ...the new review, same shape as history above } }`.
 `400 INVALID_DECISION` (with a message saying what's missing), `400 INVALID_ID`,
 `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
+
+### PATCH /api/admin/resources/:id
+
+**Administrators only** (`403 FORBIDDEN` for moderators). Changes a listing's details. Send only
+the fields to change; a field sent as `""` or `null` is cleared.
+
+```json
+{ "contact_phone": "604-555-0199", "operating_hours": "Mon-Fri 9am-5pm" }
+```
+
+| Field                                                    | Rules                                                        |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| `service_name`, `city`                                   | Required, one line, at most 200 / 100 characters             |
+| `service_type`                                           | Required: Housing, Food, Legal Aid, Health or Senior Support |
+| `description`, `operating_hours`, `eligibility_criteria` | Optional, line breaks allowed, at most 2000 / 1000 / 1000    |
+| `physical_address`, `contact_phone`, `language_support`  | Optional, one line, at most 300 / 200 / 500                  |
+| `official_url`                                           | Optional, a full `http(s)://` address, at most 500           |
+
+Any other field returns `400 INVALID_RESOURCE`, as do control characters.
+
+**If anything actually changed**, the listing is put back to **Pending** in the same transaction
+(a new review by the editor, with evidence "Details edited (fields). Needs re-verification."),
+so it is hidden from the public until a reviewer verifies it again. If every value sent matches
+what is stored, nothing is written.
+
+Response `200`:
+
+```json
+{
+  "resource": {
+    "resource_id": 5,
+    "contact_phone": "604-555-0199",
+    "...": "all columns"
+  },
+  "changed": ["contact_phone"],
+  "review": {
+    "review_id": 120,
+    "verification_status": "Pending",
+    "reviewed_by": "alice",
+    "...": ""
+  }
+}
+```
+
+`review` is `null` and `changed` is empty when nothing changed. `GET /api/admin/resources/:id`
+also returns `service_types`, the categories the edit form offers.

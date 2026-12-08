@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, Flag, History, XCircle } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Flag, History, Pencil, XCircle } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useApi } from '../lib/useApi.js';
 import { displayHost, formatDate, safeUrl } from '../lib/format.js';
 import { CategoryBadge } from '../components/Badges.jsx';
 import { ErrorMessage } from '../components/Status.jsx';
 import { ReviewStatusBadge } from './ReviewTable.jsx';
+import { useAdminSession } from './adminSessionContext.js';
+import EditDetailsForm from './EditDetailsForm.jsx';
 
 const card = 'mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8';
 const textareaClass =
@@ -29,37 +31,65 @@ function Detail({ label, children }) {
   );
 }
 
-function ListingDetails({ resource: r }) {
+function ListingDetails({ resource: r, serviceTypes, canEdit, onEdited }) {
+  const [editing, setEditing] = useState(false);
   const url = safeUrl(r.official_url);
   return (
     <section aria-labelledby="details-heading" className={card}>
-      <h2 id="details-heading" className="text-xl font-bold text-slate-900">
-        Listing details
-      </h2>
-      <p className="mt-1 text-sm text-slate-600">Check each of these against the official source.</p>
-      <dl className="mt-6 grid gap-6 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <Detail label="Description">{r.description}</Detail>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="details-heading" className="text-xl font-bold text-slate-900">
+            {editing ? 'Edit listing details' : 'Listing details'}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {editing
+              ? 'Fix anything that is wrong or out of date.'
+              : 'Check each of these against the official source.'}
+          </p>
         </div>
-        <Detail label="Address">{r.physical_address && `${r.physical_address}, ${r.city}`}</Detail>
-        <Detail label="Phone">{r.contact_phone}</Detail>
-        <Detail label="Hours">{r.operating_hours}</Detail>
-        <Detail label="Eligibility">{r.eligibility_criteria}</Detail>
-        <Detail label="Languages">{r.language_support}</Detail>
-        <Detail label="Official website">
-          {url && (
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-blue-700 underline-offset-2 hover:underline"
-            >
-              {displayHost(url)}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-        </Detail>
-      </dl>
+        {canEdit && !editing && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-100 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            Edit details
+          </button>
+        )}
+      </div>
+      {editing ? (
+        <EditDetailsForm
+          resource={r}
+          serviceTypes={serviceTypes}
+          onCancel={() => setEditing(false)}
+          onSaved={onEdited}
+        />
+      ) : (
+        <dl className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Detail label="Description">{r.description}</Detail>
+          </div>
+          <Detail label="Address">{r.physical_address && `${r.physical_address}, ${r.city}`}</Detail>
+          <Detail label="Phone">{r.contact_phone}</Detail>
+          <Detail label="Hours">{r.operating_hours}</Detail>
+          <Detail label="Eligibility">{r.eligibility_criteria}</Detail>
+          <Detail label="Languages">{r.language_support}</Detail>
+          <Detail label="Official website">
+            {url && (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-blue-700 underline-offset-2 hover:underline"
+              >
+                {displayHost(url)}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </Detail>
+        </dl>
+      )}
     </section>
   );
 }
@@ -279,7 +309,11 @@ function ReviewHistory({ history, items }) {
 export default function AdminReview() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const result = useApi(`admin-resource:${id}`, () => api.admin.getResource(id));
+  const { user } = useAdminSession();
+  // Bumped after an edit, to load the listing and its history again.
+  const [version, setVersion] = useState(0);
+  const [notice, setNotice] = useState(null);
+  const result = useApi(`admin-resource:${id}:${version}`, () => api.admin.getResource(id));
 
   const back = (
     <Link
@@ -312,7 +346,7 @@ export default function AdminReview() {
     );
   }
 
-  const { resource, history, checklist_items: items } = result.data;
+  const { resource, history, checklist_items: items, service_types: serviceTypes } = result.data;
   const current = history[0]?.verification_status ?? 'Pending';
 
   function onSaved(status) {
@@ -321,9 +355,28 @@ export default function AdminReview() {
     navigate('/admin', { state: { notice: `"${resource.service_name}" was ${DONE_MESSAGE[status]}` } });
   }
 
+  function onEdited({ changed }) {
+    window.scrollTo(0, 0);
+    setNotice(
+      changed.length
+        ? 'Changes saved. This listing is now Pending review and hidden from the public until it is verified again.'
+        : 'Nothing was different, so nothing was changed.',
+    );
+    setVersion((v) => v + 1);
+  }
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       {back}
+      {notice && (
+        <p
+          role="status"
+          className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800"
+        >
+          <CircleCheck className="size-5 shrink-0" aria-hidden="true" />
+          {notice}
+        </p>
+      )}
       <h1 className="mt-4 text-3xl font-bold text-slate-900">{resource.service_name}</h1>
       <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
         <CategoryBadge serviceType={resource.service_type} />
@@ -331,7 +384,12 @@ export default function AdminReview() {
         <span>{resource.city}</span>
       </p>
 
-      <ListingDetails resource={resource} />
+      <ListingDetails
+        resource={resource}
+        serviceTypes={serviceTypes}
+        canEdit={user.role === 'administrator'}
+        onEdited={onEdited}
+      />
       <DecisionForm resource={resource} items={items} onSaved={onSaved} />
       <ReviewHistory history={history} items={items} />
     </div>

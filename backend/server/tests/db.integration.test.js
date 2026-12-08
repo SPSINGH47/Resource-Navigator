@@ -8,6 +8,7 @@ import { createResourceRepository } from '../src/db/resourceRepository.js';
 import { createAdminRepository } from '../src/db/adminRepository.js';
 import { createReviewRepository } from '../src/db/reviewRepository.js';
 import { parseDecision } from '../src/services/reviewDecision.js';
+import { parseResourceEdit } from '../src/services/resourceEdit.js';
 import { CHECKLIST_IDS } from '../src/services/reviewChecklist.js';
 import { createAuthService, hashPassword } from '../src/services/authService.js';
 
@@ -235,6 +236,52 @@ describe.skipIf(!url)('database integration', () => {
         reviewerId,
         ...parseDecision({ verification_status: 'Rejected', rejection_reason: 'x' }),
       }),
+    ).toBeNull();
+  });
+
+  it('edits details and sends the listing back to Pending, only when something changed', async () => {
+    const reviews = createReviewRepository(pool);
+    const { rows: picked } = await pool.query(
+      'SELECT resource_id, contact_phone, city FROM public_resources ORDER BY resource_id LIMIT 1 OFFSET 10',
+    );
+    const { resource_id: id, contact_phone: phone, city } = picked[0];
+    const { rows: admin } = await pool.query(
+      `INSERT INTO admin_users (username, password_hash, role)
+       VALUES ('editor', 'x', 'administrator') RETURNING user_id`,
+    );
+    const editorId = admin[0].user_id;
+
+    // Sending the current values changes nothing and adds no review.
+    const same = await reviews.updateDetails({
+      resourceId: id,
+      editorId,
+      fields: parseResourceEdit({ contact_phone: phone, city }),
+    });
+    expect(same.changed).toEqual([]);
+    expect(same.review).toBeNull();
+    expect(await repo.findById(id)).not.toBeNull();
+
+    const edited = await reviews.updateDetails({
+      resourceId: id,
+      editorId,
+      fields: parseResourceEdit({ contact_phone: '604-555-0199', city, language_support: '' }),
+    });
+    expect(edited.changed).toEqual(['contact_phone', 'language_support']);
+    expect(edited.resource).toMatchObject({ contact_phone: '604-555-0199', language_support: null });
+    expect(edited.review).toMatchObject({
+      resource_id: id,
+      verification_status: 'Pending',
+      reviewed_by: 'editor',
+    });
+    expect(edited.review.verification_evidence).toMatch(/contact_phone, language_support/);
+
+    // Hidden from the public, and first in line in the review queue's history.
+    expect(await repo.findById(id)).toBeNull();
+    const { history } = await reviews.findWithHistory(id);
+    expect(history[0].review_id).toBe(edited.review.review_id);
+
+    expect(
+      await reviews.updateDetails({ resourceId: 2_000_000_000, editorId, fields: { city: 'Surrey' } }),
     ).toBeNull();
   });
 

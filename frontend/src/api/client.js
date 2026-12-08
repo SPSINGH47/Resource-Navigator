@@ -122,9 +122,18 @@ export const api = {
     /** GET /api/admin/reviews/due → {count, reviews}: Verified resources due for their monthly review. */
     dueReviews: () => request('GET', '/api/admin/reviews/due', undefined, { retry: true }),
 
-    /** GET /api/admin/resources/:id → {resource, history, checklist_items}: any status. */
+    /** GET /api/admin/resources/:id → {resource, history, checklist_items, service_types}: any status. */
     getResource: (id) =>
       request('GET', `/api/admin/resources/${encodeURIComponent(id)}`, undefined, { retry: true }),
+
+    /**
+     * PATCH /api/admin/resources/:id → {resource, changed, review}. Administrators only.
+     * Send only the fields that changed; any real change puts the listing back to Pending.
+     * @param {number|string} id
+     * @param {Record<string, string|null>} fields
+     */
+    updateResource: (id, fields) =>
+      request('PATCH', `/api/admin/resources/${encodeURIComponent(id)}`, fields),
 
     /**
      * POST /api/admin/resources/:id/reviews → {review}. Never retried: it saves a decision.

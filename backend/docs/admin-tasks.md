@@ -132,7 +132,7 @@ Show this as a table on the dashboard, with a "Review" action for each row.
 Verified resources whose latest `next_review_due` is today or earlier, oldest first. Show it as a
 "Due for review" section on the dashboard.
 
-### E. Edit resource details (administrator only, pending decision 3)
+### E. Edit resource details (administrator only) — done: any change puts the listing back to Pending
 
 `PATCH /api/admin/resources/:id`, protected with
 `requireAdmin({ authService, roles: ['administrator'] })`. Validate every field, and consider
