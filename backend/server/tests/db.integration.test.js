@@ -6,6 +6,7 @@ import { migrate } from '../src/db/migrate.js';
 import { seed } from '../src/db/seed.js';
 import { createResourceRepository } from '../src/db/resourceRepository.js';
 import { createAdminRepository } from '../src/db/adminRepository.js';
+import { createReviewRepository } from '../src/db/reviewRepository.js';
 import { createAuthService, hashPassword } from '../src/services/authService.js';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -123,6 +124,57 @@ describe.skipIf(!url)('database integration', () => {
     expect(session.user.username).toBe('Reviewer1');
     expect(await auth.verify(session.token)).toEqual(created);
     expect(await auth.login('reviewer1', 'wrong password')).toBeNull();
+  });
+
+  it('counts and lists resources by their latest review only', async () => {
+    const reviews = createReviewRepository(pool);
+    const before = await reviews.stats();
+    const { rows: picked } = await pool.query(
+      'SELECT resource_id FROM public_resources ORDER BY resource_id LIMIT 4',
+    );
+    const [pending, flagged, rejected, stillVerified] = picked.map((r) => r.resource_id);
+    const { rows: admin } = await pool.query(
+      `INSERT INTO admin_users (username, password_hash, role)
+       VALUES ('queue-reviewer', 'x', 'moderator') RETURNING user_id`,
+    );
+    await pool.query(
+      `INSERT INTO resource_reviews (resource_id, reviewed_by, reviewed_at, verification_status, rejection_reason)
+       VALUES ($1, NULL, now(), 'Pending', NULL),
+              ($2, $5, now(), 'Flagged', NULL),
+              ($3, $5, now(), 'Rejected', 'Closed permanently'),
+              ($4, NULL, '2000-01-01', 'Pending', NULL)`,
+      [pending, flagged, rejected, stillVerified, admin[0].user_id],
+    );
+
+    // An older Pending review does not override a newer Verified one.
+    const after = await reviews.stats();
+    expect(after.Pending).toBe(before.Pending + 1);
+    expect(after.Flagged).toBe(before.Flagged + 1);
+    expect(after.Rejected).toBe(before.Rejected + 1);
+    expect(after.Verified).toBe(before.Verified - 3);
+
+    const queue = await reviews.listByStatus({ statuses: ['Pending', 'Flagged'], limit: 200 });
+    const queued = queue.map((r) => r.resource_id);
+    expect(queued).toHaveLength(after.Pending + after.Flagged);
+    expect(queued).toEqual(expect.arrayContaining([pending, flagged]));
+    expect(queued).not.toContain(rejected);
+    expect(queued).not.toContain(stillVerified);
+    expect(queue.find((r) => r.resource_id === flagged).reviewed_by).toBe('queue-reviewer');
+    expect(queue[0]).not.toHaveProperty('password_hash');
+
+    const rejectedRows = await reviews.listByStatus({ statuses: ['Rejected'], limit: 200 });
+    expect(rejectedRows).toHaveLength(after.Rejected);
+    expect(rejectedRows.find((r) => r.resource_id === rejected).rejection_reason).toBe('Closed permanently');
+
+    const due = await reviews.listDue({ limit: 200 });
+    expect(due).toHaveLength(after.due_for_review);
+    const today = new Date().toISOString().slice(0, 10);
+    for (const r of due) {
+      expect(r.verification_status).toBe('Verified');
+      expect(r.next_review_due.toISOString().slice(0, 10) <= today).toBe(true);
+    }
+    const dates = due.map((r) => r.next_review_due.getTime());
+    expect(dates).toEqual([...dates].sort((a, b) => a - b));
   });
 
   it('migrations are idempotent', async () => {

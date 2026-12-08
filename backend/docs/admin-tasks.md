@@ -96,13 +96,13 @@ These were **not implemented** in the prototype and still need to be built.
 3. **Moderator vs administrator.** Suggested: moderators review (approve, reject, flag);
    administrators can also edit resource details and create accounts.
 
-### A. Dashboard counts: `GET /api/admin/stats`
+### A. Dashboard counts: `GET /api/admin/stats` — done
 
 Counts of resources by **latest** review status (Pending, Verified, Rejected, Flagged), plus how
 many Verified resources are overdue for review. These replace the `—` placeholders in
 `AdminDashboard.jsx`.
 
-### B. Review queue: `GET /api/admin/reviews?status=Pending`
+### B. Review queue: `GET /api/admin/reviews?status=Pending` — done (no "Review" action until C)
 
 Resources whose latest review has the given status (default: Pending and Flagged), with the
 resource fields and the latest review: who reviewed it, when, evidence and rejection reason.
@@ -127,7 +127,7 @@ Show this as a table on the dashboard, with a "Review" action for each row.
 - Frontend: a review page at `/admin/resources/:id` showing the full record, the checklist as
   labelled checkboxes, an evidence field and the decision buttons.
 
-### D. Monthly review list (FR11): `GET /api/admin/reviews/due`
+### D. Monthly review list (FR11): `GET /api/admin/reviews/due` — done
 
 Verified resources whose latest `next_review_due` is today or earlier, oldest first. Show it as a
 "Due for review" section on the dashboard.

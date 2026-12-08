@@ -2,6 +2,7 @@ import { config } from './config.js';
 import { createPool } from './db/pool.js';
 import { createResourceRepository } from './db/resourceRepository.js';
 import { createAdminRepository } from './db/adminRepository.js';
+import { createReviewRepository } from './db/reviewRepository.js';
 import { createAuthService, MIN_JWT_SECRET_LENGTH } from './services/authService.js';
 import { createAiFromConfig } from './ai/index.js';
 import { createApp } from './app.js';
@@ -42,6 +43,7 @@ const app = createApp({
   proxySecret: config.proxySecret,
   clientIpHeader: config.clientIpHeader,
   authService,
+  reviewRepository: createReviewRepository(pool),
   secureCookies: config.secureCookies,
   corsOrigins: config.corsOrigins,
   maxQueryLength: config.maxQueryLength,

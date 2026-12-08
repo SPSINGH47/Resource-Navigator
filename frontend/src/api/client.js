@@ -106,5 +106,20 @@ export const api = {
 
     /** GET /api/admin/me → {user}. Throws ApiError with status 401 when not signed in. */
     me: () => request('GET', '/api/admin/me'),
+
+    /** GET /api/admin/stats → {stats: {Pending, Verified, Rejected, Flagged, due_for_review}} */
+    stats: () => request('GET', '/api/admin/stats', undefined, { retry: true }),
+
+    /**
+     * GET /api/admin/reviews?status=Pending,Flagged → {statuses, count, reviews}
+     * @param {{statuses?: string[]}} [params] Defaults to Pending and Flagged on the server.
+     */
+    reviews: ({ statuses } = {}) =>
+      request('GET', `/api/admin/reviews${queryString({ status: statuses?.join(',') })}`, undefined, {
+        retry: true,
+      }),
+
+    /** GET /api/admin/reviews/due → {count, reviews}: Verified resources due for their monthly review. */
+    dueReviews: () => request('GET', '/api/admin/reviews/due', undefined, { retry: true }),
   },
 };

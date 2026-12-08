@@ -255,3 +255,64 @@ Requires a session. Returns the signed-in account, loaded fresh from the databas
 ```json
 { "user": { "user_id": 1, "username": "alice", "role": "moderator" } }
 ```
+
+## Admin review dashboard
+
+All three routes require a session (`administrator` or `moderator`) and return `401
+UNAUTHENTICATED` without one. A resource's status is always its **latest** review (newest
+`reviewed_at`, then newest `review_id`), the same rule the public view uses.
+
+### GET /api/admin/stats
+
+Counts of resources by latest review status, plus Verified resources whose `next_review_due` is
+today or earlier (FR11):
+
+```json
+{
+  "stats": {
+    "Pending": 1,
+    "Verified": 96,
+    "Rejected": 1,
+    "Flagged": 1,
+    "due_for_review": 22
+  }
+}
+```
+
+### GET /api/admin/reviews?status=Pending,Flagged
+
+The review queue: resources whose latest review has one of the given statuses, longest-waiting
+first (never-reviewed first). `status` is optional and defaults to `Pending,Flagged`; any value
+other than a comma-separated list of `Pending`, `Verified`, `Rejected`, `Flagged` returns `400
+INVALID_STATUS`. At most 200 rows.
+
+```json
+{
+  "statuses": ["Pending", "Flagged"],
+  "count": 1,
+  "reviews": [
+    {
+      "resource_id": 3,
+      "service_type": "Housing",
+      "service_name": "Atira",
+      "city": "Vancouver",
+      "official_url": "https://atira.bc.ca",
+      "review_id": 100,
+      "verification_status": "Pending",
+      "reviewed_at": "2026-12-05T21:00:00.000Z",
+      "next_review_due": null,
+      "verification_evidence": null,
+      "rejection_reason": null,
+      "reviewed_by": null
+    }
+  ]
+}
+```
+
+`reviewed_by` is the reviewer's username, or `null`.
+
+### GET /api/admin/reviews/due
+
+Verified resources due for their monthly review (`next_review_due` today or earlier), oldest due
+date first. Same row shape as above: `{ "count": 22, "reviews": [...] }`. They stay public until a
+reviewer records a new decision.

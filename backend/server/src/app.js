@@ -17,7 +17,7 @@ import { clientKey, proxyGate } from './middleware/proxyGate.js';
  * Builds the Express app. Dependencies are injected so tests can supply fakes.
  * Admin routes are mounted only when an authService is given; without `ai`, search
  * uses the database's full-text matching only.
- * @param {{repository: object, ai?: object, abuseGuard?: object, proxySecret?: string, clientIpHeader?: string, authService?: object, secureCookies?: boolean, corsOrigins?: string[], maxQueryLength?: number, maxResults?: number, logRequests?: boolean}} deps
+ * @param {{repository: object, ai?: object, abuseGuard?: object, proxySecret?: string, clientIpHeader?: string, authService?: object, reviewRepository?: object, secureCookies?: boolean, corsOrigins?: string[], maxQueryLength?: number, maxResults?: number, logRequests?: boolean}} deps
  */
 export function createApp({
   repository,
@@ -26,6 +26,7 @@ export function createApp({
   proxySecret,
   clientIpHeader = 'x-vercel-forwarded-for',
   authService,
+  reviewRepository,
   secureCookies = false,
   corsOrigins = [],
   maxQueryLength = 500,
@@ -67,7 +68,7 @@ export function createApp({
     searchRouter({ searchService, repository, abuseGuard, maxQueryLength, maxResults }),
   );
   app.use('/api', resourcesRouter({ repository }));
-  if (authService) app.use('/api/admin', adminRouter({ authService, secureCookies }));
+  if (authService) app.use('/api/admin', adminRouter({ authService, secureCookies, reviewRepository }));
 
   app.use(notFound);
   app.use(errorHandler);

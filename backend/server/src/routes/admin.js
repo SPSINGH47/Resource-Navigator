@@ -4,16 +4,35 @@ import { clientKey } from '../middleware/proxyGate.js';
 import { HttpError } from '../middleware/errors.js';
 import { requireAdmin, SESSION_COOKIE } from '../middleware/requireAdmin.js';
 import { SESSION_TTL_SECONDS } from '../services/authService.js';
+import { REVIEW_STATUSES } from '../db/reviewRepository.js';
 
 const MAX_USERNAME_LENGTH = 64;
 const MAX_PASSWORD_LENGTH = 200;
+// Upper bound on rows in one review list; the dataset is ~100 resources.
+const REVIEW_LIST_LIMIT = 200;
+const DEFAULT_QUEUE_STATUSES = ['Pending', 'Flagged'];
+
+/** "Pending,Flagged" → ['Pending', 'Flagged']; throws 400 on anything else. */
+function parseStatuses(value) {
+  if (value === undefined || value === '') return DEFAULT_QUEUE_STATUSES;
+  const statuses = typeof value === 'string' ? [...new Set(value.split(','))] : [];
+  if (!statuses.length || !statuses.every((s) => REVIEW_STATUSES.includes(s))) {
+    throw new HttpError(
+      400,
+      'INVALID_STATUS',
+      `status must be a comma-separated list of: ${REVIEW_STATUSES.join(', ')}.`,
+    );
+  }
+  return statuses;
+}
 
 /**
- * Admin authentication routes under /api/admin.
- * The session token is only ever sent in an httpOnly cookie, never in a response body.
- * @param {{authService: object, secureCookies: boolean}} deps
+ * Admin routes under /api/admin: authentication, and (when a reviewRepository is given)
+ * the review dashboard. The session token is only ever sent in an httpOnly cookie,
+ * never in a response body.
+ * @param {{authService: object, secureCookies: boolean, reviewRepository?: object}} deps
  */
-export function adminRouter({ authService, secureCookies }) {
+export function adminRouter({ authService, secureCookies, reviewRepository }) {
   const router = Router();
 
   // Account data must never be cached by the browser or a proxy.
@@ -77,6 +96,27 @@ export function adminRouter({ authService, secureCookies }) {
   router.get('/me', requireAdmin({ authService }), (req, res) => {
     res.json({ user: req.admin });
   });
+
+  if (reviewRepository) {
+    const signedIn = requireAdmin({ authService });
+
+    // Dashboard counts by latest review status.
+    router.get('/stats', signedIn, async (_req, res) => {
+      res.json({ stats: await reviewRepository.stats() });
+    });
+
+    // Review queue. Registered before any /reviews/:id route so "due" is never read as an id.
+    router.get('/reviews/due', signedIn, async (_req, res) => {
+      const reviews = await reviewRepository.listDue({ limit: REVIEW_LIST_LIMIT });
+      res.json({ count: reviews.length, reviews });
+    });
+
+    router.get('/reviews', signedIn, async (req, res) => {
+      const statuses = parseStatuses(req.query.status);
+      const reviews = await reviewRepository.listByStatus({ statuses, limit: REVIEW_LIST_LIMIT });
+      res.json({ statuses, count: reviews.length, reviews });
+    });
+  }
 
   return router;
 }
